@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+  <title>Taller de ECG · Simulador de ritmos y atlas de 12 derivaciones</title><meta name="description" content="Explora ocho ritmos, la anatomía cardíaca 3D sincronizada y las 12 derivaciones. Pausa la tira, mide los intervalos y practica la interpretación.">
+  <link rel="canonical" href="https://drberkay.com/es/">
+  <link rel="alternate" hreflang="tr" href="https://drberkay.com/"><link rel="alternate" hreflang="en" href="https://drberkay.com/en/"><link rel="alternate" hreflang="es" href="https://drberkay.com/es/"><link rel="alternate" hreflang="x-default" href="https://drberkay.com/">
+  <meta property="og:title" content="Taller de ECG · Simulador de ritmos y atlas de 12 derivaciones"><meta property="og:description" content="Explora ocho ritmos, la anatomía cardíaca 3D sincronizada y las 12 derivaciones. Pausa la tira, mide los intervalos y practica la interpretación.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://drberkay.com/es/">
+  <meta property="og:image" content="https://drberkay.com/models/heart-poster.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Taller de ECG","description":"Explora ocho ritmos, la anatomía cardíaca 3D sincronizada y las 12 derivaciones. Pausa la tira, mide los intervalos y practica la interpretación.","url":"https://drberkay.com/es/","inLanguage":"es","learningResourceType":"Interactive simulation","educationalLevel":"Medical students","isAccessibleForFree":true}</script>
+  <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
+<script src="/assets/app/language.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<script type="module" src="/assets/app/app.js"></script></head>
+<body>
+<a href="#workspace" class="skip">Saltar al contenido</a>
+<header class="masthead"><div class="frame header-grid">
+  <a class="wordmark" href="#simulator"><span class="brandmark"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-4 3 9 4-13 2 8h4"/></svg></span><span>Taller de ECG</span></a>
+  <nav class="topnav" aria-label="Navegación principal">
+    <a data-view="simulator" href="#simulator" aria-current="page">Simulador</a><a data-view="ogren" href="#ogren" >Fundamentos</a><a data-view="derivasyonlar" href="#derivasyonlar" >Atlas de derivaciones</a><a data-view="pratik" href="#pratik" >Práctica</a><a data-view="vakalar" href="#vakalar" >Casos de urgencias</a>
+  </nav>
+  <div class="header-tools">
+    <nav class="language-links mono" aria-label="Idioma"><a data-language="tr" href="/?lang=tr" hreflang="tr" lang="tr" aria-label="Türkçe" >TR</a><a data-language="en" href="/en/?lang=en" hreflang="en" lang="en" aria-label="English" >EN</a><a data-language="es" href="/es/?lang=es" hreflang="es" lang="es" aria-label="Español" aria-current="page">ES</a></nav>
+    <nav class="author-links" aria-label="Enlaces del autor">
+      <a href="https://etherman.org/tr/" target="_blank" rel="noopener">Etherman</a>
+      <a href="https://x.com/Berkayd48" target="_blank" rel="noopener" aria-label="X · @Berkayd48">X</a>
+    </nav>
+  </div>
+</div></header>
+<div class="frame body-grid">
+ <aside class="sidebar" aria-label="Biblioteca de ritmos" id="library">
+  <div class="side-title"><span class="side-rule"></span><h2>Biblioteca de ritmos</h2></div>
+  <label class="mobile-select"><span>Biblioteca de ritmos</span><select id="mobile-rhythm">
+    <optgroup label="Ritmos sinusales"><option value="sinus">Ritmo sinusal normal</option><option value="brady">Bradicardia sinusal</option><option value="tachy">Taquicardia sinusal</option></optgroup><optgroup label="Ritmos auriculares"><option value="af">Fibrilación auricular</option><option value="flutter">Aleteo auricular (2:1)</option></optgroup><optgroup label="Conducción y ventrículos"><option value="pvc">Extrasístole ventricular</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Taquicardia ventricular monomórfica</option></optgroup>
+  </select></label>
+  <div class="rhythm-group"><h3>Ritmos sinusales</h3><div>
+    <button class="rhythm-link" data-rhythm="sinus" aria-pressed="true"><span>Ritmo sinusal normal</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="brady" aria-pressed="false"><span>Bradicardia sinusal</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="tachy" aria-pressed="false"><span>Taquicardia sinusal</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div></div><div class="rhythm-group"><h3>Ritmos auriculares</h3><div>
+    <button class="rhythm-link" data-rhythm="af" aria-pressed="false"><span>Fibrilación auricular</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="flutter" aria-pressed="false"><span>Aleteo auricular (2:1)</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div></div><div class="rhythm-group"><h3>Conducción y ventrículos</h3><div>
+    <button class="rhythm-link" data-rhythm="pvc" aria-pressed="false"><span>Extrasístole ventricular</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="mobitz" aria-pressed="false"><span>Mobitz I (Wenckebach)</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="vt" aria-pressed="false"><span>Taquicardia ventricular monomórfica</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div></div>
+  <div class="side-bottom"><a href="#pratik">Practicar los ritmos <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+ </aside>
+
+ <main id="workspace">
+  <section id="simulator" class="view">
+   <div class="hero">
+    <div><h1 id="rhythm-name">Ritmo sinusal normal</h1><p id="rhythm-intro">Sigue un latido desde el nodo sinusal hasta los ventrículos en el corazón 3D y su tira de ECG sincronizada.</p></div>
+    <div class="rate"><span class="rate-title mono">Frecuencia ventricular media</span><div><strong id="rate-number">72</strong><span class="mono">lpm</span></div></div>
+   </div>
+
+   <section class="panel ecg-panel" aria-label="Área de trabajo de las ondas ECG">
+    <div class="panel-head ecg-head"><h2 id="ecg-heading"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-4 3 9 4-13 2 8h4"/></svg> Tira de ECG</h2>
+     <div class="ecg-modes"><div class="segment" aria-label="Tira de ECG"><button id="single-lead" aria-pressed="true">Una tira</button><button id="compare-strips" aria-pressed="false">Comparar</button><button id="all-leads" aria-pressed="false">12 derivaciones</button></div>
+      <label class="lead-picker"><span class="sr-only">Derivación</span><select id="lead-select">
+       <option >I</option><option selected>II</option><option >III</option><option >aVR</option><option >aVL</option><option >aVF</option><option >V1</option><option >V2</option><option >V3</option><option >V4</option><option >V5</option><option >V6</option>
+      </select></label>
+     </div>
+    </div>
+    <div id="paper" class="paper"><div id="primary-caption" class="strip-caption" hidden><span>Ritmo en el corazón 3D</span><strong id="primary-name"></strong></div><div id="single-chart" class="chart" tabindex="0" role="region" aria-label="Tira de ECG"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div><div id="comparison" hidden>
+      <label class="strip-caption" for="reference-select"><span>Ritmo de comparación</span><select id="reference-select" class="select-plain"><option value="sinus">Ritmo sinusal normal</option><option value="brady">Bradicardia sinusal</option><option value="tachy">Taquicardia sinusal</option><option value="af">Fibrilación auricular</option><option value="flutter">Aleteo auricular (2:1)</option><option value="pvc">Extrasístole ventricular</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Taquicardia ventricular monomórfica</option></select></label>
+      <div id="reference-chart" class="chart" tabindex="0" role="region" aria-label="Tira de comparación"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div></div><div id="multi-chart" class="multi-chart" hidden></div></div>
+    <div class="timeline"><span id="clock" class="mono">0.41 s</span><input type="range" id="timeline" aria-label="Cursor temporal" min="0" max="6" step=".01" value=".41"><span class="mono" id="window-end">6.0 s</span></div>
+    <div class="transport">
+     <div class="transport-main"><button id="play" class="solid"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14m6-14v14" stroke-width="2.7"/></svg> <span>Pausar</span></button><button id="reset" class="square" title="Reiniciar" aria-label="Reiniciar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6m-2-1v-5h5"/></svg></button><button id="step" class="square" title="Avanzar 40 ms" aria-label="Avanzar 40 ms"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 7-10 7zm14 0v14"/></svg></button>
+      <select id="speed" aria-label="Velocidad de reproducción" class="select-plain mono"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+     </div>
+     <div class="transport-tools"><button type="button" class="outline" id="sound" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h4l5-4v12l-5-4H3zm13 0 5 5m0-5-5 5"/></svg> <span>Sonido del monitor</span></button><button type="button" class="outline" id="measure" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m3 15 12-12 6 6L9 21zm7-7 2.5 2.5m.5-5.5 2 2m-8 4 2 2"/></svg> <span>Medir</span></button></div>
+    </div>
+    <div class="paper-meta mono"><button type="button" id="wave-guides" class="outline" aria-pressed="false">Etiquetas de ondas</button><span>25 mm/s</span><span>10 mm/mV</span><span>1 mm = 40 ms</span><span id="measurement-status" role="status"></span></div>
+   </section>
+   <div class="lesson-grid">
+    <article class="panel model-panel" aria-labelledby="model-heading">
+     <div class="panel-head"><h2 id="model-heading"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 5 8-5M12 12.5V21"/></svg> Anatomía cardíaca</h2>
+      <div class="segment" aria-label="Anatomía cardíaca"><button data-model-mode="electrical" aria-pressed="true">Conducción</button><button data-model-mode="anatomy" aria-pressed="false">Anatomía</button></div>
+     </div>
+     <div class="model-stage" id="model-stage">
+      <img class="model-fallback" id="model-fallback" src="/models/heart-poster.webp" alt="">
+      <div class="model-canvas" id="model-canvas" role="region" tabindex="0" aria-label="Anatomía cardíaca. Usa las flechas para girar y las teclas más y menos para acercar o alejar."></div>
+      <div id="model-callouts" aria-hidden="true"></div>
+      <div class="model-viewtools"><button type="button" id="front-back" class="square" title="Vista posterior" aria-label="Vista posterior"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6m-2-1v-5h5"/></svg></button><button id="zoom-in" type="button" class="square" title="Acercar" aria-label="Acercar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoom-out" type="button" class="square" title="Alejar" aria-label="Alejar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button></div>
+      <div class="model-hint mono"><span id="view-name">Vista anterior</span><span>Arrastra para girar</span></div>
+      <div id="model-status" class="model-status mono" role="status">Cargando el modelo cardíaco…</div>
+     </div>
+     <div class="model-foot" id="model-foot"></div>
+    </article>
+
+    <article class="panel guide" aria-labelledby="guide-heading">
+     <div class="panel-head"><h2 id="guide-heading">Interpreta el ritmo</h2><span class="mono guide-code" id="guide-code">NSR</span></div>
+     <div class="guide-content">
+      <div class="guide-kicker mono">Hallazgo distintivo</div><p id="finding">Cada QRS va precedido de una onda P. El intervalo PR es constante y los intervalos R–R son regulares.</p>
+      <dl class="metrics">
+       <div><dt>PR</dt><dd id="metric-pr">160 <small>ms</small></dd></div><div><dt>QRS</dt><dd id="metric-qrs">90 <small>ms</small></dd></div>
+       <div><dt>R–R</dt><dd id="metric-rr">Regular</dd></div>
+      </dl>
+      <div class="guide-note" id="guide-note"><span class="line"></span><p>La activación comienza en el nodo sinusal. El retraso en el nodo AV permite que las aurículas se contraigan antes de que se activen los ventrículos.</p></div>
+     </div>
+     <a class="guide-link" id="lesson-source" target="_blank" rel="noopener" href="https://litfl.com/normal-sinus-rhythm-ecg-library/">Referencia sobre el ritmo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </article>
+   </div>
+
+   <section class="panel phases-panel" aria-labelledby="phase-heading">
+    <div class="panel-head"><h2 id="phase-heading">Fases del latido</h2><span class="mono" id="phase-current"></span></div><div class="phase-buttons" id="phase-buttons"></div><p id="phase-description"></p>
+   </section>
+   <a class="section-jump" id="atlas-jump" href="#derivasyonlar">Explorar en el atlas <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+  </section>
+
+  <section id="derivasyonlar" class="view secondary" hidden>
+   <div class="hero"><div><h1>Atlas de derivaciones</h1><p>Cada derivación observa la misma actividad eléctrica desde una dirección distinta. Selecciona una y compara cómo cambia la forma de un mismo latido.</p></div></div>
+   <div class="lead-groups" id="atlas-buttons"></div>
+   <div class="atlas-layout">
+    <article class="panel" id="atlas-detail"></article>
+    <article class="panel atlas-vector"><div class="panel-head"><h2 id="plane-name"></h2></div><div id="vector" class="vector-area"></div></article>
+   </div>
+   <section class="panel atlas-traces"><div class="panel-head"><h2>12 derivaciones</h2><span class="mono">Mismo intervalo de tiempo</span></div><div id="atlas-mini" class="multi-chart"></div></section>
+   <p class="section-note">Una derivación mide una diferencia de potencial entre referencias eléctricas. El ECG estándar de 12 derivaciones usa 10 electrodos. Estos trazados sintéticos ilustran la dirección y la morfología. <a href="https://litfl.com/ecg-lead-positioning/" target="_blank" rel="noopener">LITFL <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
+  </section>
+
+  <section id="pratik" class="view secondary" hidden>
+   <div class="hero"><div><h1>Práctica de ritmos</h1><p>Evalúa la regularidad y luego la relación entre las ondas P y los complejos QRS. Tras responder, puedes abrir el ejemplo en el corazón 3D.</p></div></div>
+   <section class="panel quiz"><div class="panel-head"><h2 id="quiz-title">¿Qué ritmo muestra esta tira?</h2><span class="mono" id="quiz-count"></span></div>
+   <div class="paper" id="quiz-paper"><div class="chart quiz-chart"><canvas aria-hidden="true"></canvas><span class="chart-lead mono">II</span></div></div>
+   <div class="quiz-body"><div id="quiz-options" class="quiz-options"></div><div id="quiz-feedback" aria-live="polite"></div><div class="quiz-actions"><button class="outline" id="quiz-review" hidden>Revisar en el simulador <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button><button id="quiz-next" class="solid" hidden>Siguiente tira <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+   </section>
+  </section>
+
+  <section id="ogren" class="view secondary" hidden></section>
+  <section id="vakalar" class="view secondary" hidden></section>
+
+  <section id="kaynaklar" class="view secondary" hidden>
+   <div class="hero"><div><h1>Fuentes y métodos</h1><p>Estas referencias respaldan las descripciones de los ritmos y la colocación de los electrodos. Los trazados son sintéticos. El movimiento anatómico y las vías de conducción se representan de forma esquemática.</p></div></div>
+   <div class="source-list panel">
+    <a href="https://github.com/etherman-os/ekg-atolyesi" target="_blank" rel="noopener"><span><strong>Código fuente · GitHub</strong><small>Licencia MIT · incidencias y contribuciones</small></span><span aria-hidden="true">↗</span></a>
+    <a href="https://litfl.com/ecg-rhythm-evaluation/" target="_blank" rel="noopener"><span><strong>LITFL · ECG Rhythm Evaluation</strong><small>Método de interpretación del ritmo y ejemplos de trazados</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a href="https://litfl.com/ecg-lead-positioning/" target="_blank" rel="noopener"><span><strong>LITFL · ECG Lead Positioning</strong><small>Posición de los electrodos de extremidades y precordiales</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a href="https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/overview-of-cardiovascular-tests-and-procedures" target="_blank" rel="noopener"><span><strong>Merck Manual · Electrocardiography</strong><small>Las 12 derivaciones, ondas e intervalos</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a href="/models/ATTRIBUTION.md"><span><strong>BodyParts3D · OrganUI</strong><small>© The Database Center for Life Science · CC BY 4.0</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+   </div>
+   <div class="method">
+    <h2>¿Cómo se generan la señal y la animación?</h2>
+    <p>El simulador programa los eventos auriculares y ventriculares. Las derivaciones de extremidades proyectan el vector frontal y las torácicas ilustran la progresión R/S. El tono del monitor sigue los eventos ventriculares con independencia de la polaridad de la derivación.</p>
+    <p>El proyecto incorpora deformaciones auriculares y ventriculares, estructuras seleccionables y vías de conducción dibujadas a mano a la adaptación de BodyParts3D 4.0 de OrganUI. Es un modelo esquemático. No simula el movimiento de las válvulas, la presión, el flujo ni la activación de un paciente concreto.</p>
+   </div>
+  </section>
+ </main>
+</div>
+<footer class="footer"><div class="frame footer-row"><a href="#simulator"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-4 3 9 4-13 2 8h4"/></svg> Taller de ECG</a><span>Simulación sintética para la formación médica. No se usa para el diagnóstico clínico.</span><a href="#kaynaklar">Fuentes <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div></footer>
+</body></html>

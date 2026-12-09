@@ -1,0 +1,4 @@
+# EKG Atölyesi — editorial standards
+Use native Turkish, English and Spanish, not translated sentence skeletons. A physician explaining a tracing to a medical learner: precise, plain, calm, direct. No promotional framing, filler, artificial slogans, staged contrasts, generic conclusions, or claims of human authorship.
+Preserve clinical terminology, numeric values, units, citations, qualifications, source links and meaning. Never alter the simulation or medical claims to satisfy a style detector. Do not edit text already natural. Review UI text with Turkish Native (TR) and Humanizer (all languages); Sloplint is advisory, not an authorship detector. Spanish lookup keys must be updated together with English source strings.
+Run design and copy QA before deployment. Keep preview separate from production until reviewed.

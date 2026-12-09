@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+reports/
+.env*
+*.pem
+*.key
+.DS_Store
