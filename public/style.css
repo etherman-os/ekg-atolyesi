@@ -506,3 +506,10 @@ h1,.hero h1{font:400 39px/1.12 var(--serif);letter-spacing:-.025em;text-wrap:bal
 /* Accessible links and derivation details. */
 .section-note a { text-decoration: underline; text-underline-offset: 3px; }
 .atlas-vector-button { margin: 0 15px 15px; }
+/* Final reading-size and paragraph-wrap pass. */
+#guide-note p,#finding { text-wrap: pretty; }
+@media(max-width:640px) {
+ .mobile-select span,.rate-title,.model-foot .legend { font-size:12px; }
+ .mobile-select { min-width:0; max-width:100%; }
+ .mobile-select select { min-width:0; }
+}

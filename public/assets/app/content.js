@@ -45,7 +45,7 @@ export const lessons = {
     name: copy('Normal sinüs ritmi', 'Normal sinus rhythm'), group: 'sinusGroup', tag: 'NSR',
     intro: copy('Sinüs düğümünden ventriküllere yayılan uyarıyı kalp modeli ve EKG şeridinde aynı anda izle.', 'Follow a beat from the sinus node to the ventricles in the 3D heart and its synchronized ECG strip.'),
     finding: copy('Her QRS’nin önünde bir P dalgası var. PR aralığı sabit ve R–R aralıkları düzenli.', 'Every QRS has a preceding P wave. The PR interval is constant and the R–R intervals are regular.'),
-    model: copy('Uyarı sinüs düğümünde başlar. AV düğümündeki gecikme, ventriküller uyarılmadan önce atriyumların kasılmasına zaman tanır.', 'Activation starts in the sinus node. AV nodal delay gives the atria time to contract before the ventricles activate.'),
+    model: copy('Uyarı sinüs düğümünde başlar. AV düğümündeki gecikme, ventriküller uyarılmadan önce atriyumların kasılmasına zaman tanır.', 'Activation starts in the sinus node. The AV node delays ventricular activation so the atria can contract first.'),
     source: 'normal-sinus-rhythm-ecg-library',
   },
   brady: {
