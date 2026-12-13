@@ -306,7 +306,6 @@ export const spanish = {
   "The 12 leads, waveforms and intervals": "Las 12 derivaciones, ondas e intervalos",
   "How are the signal and animation generated?": "¿Cómo se generan la señal y la animación?",
   "The rhythm engine schedules atrial and ventricular events. Limb leads use projections of the frontal vector, and chest leads use illustrative R/S progression. The monitor tone follows ventricular events regardless of lead polarity.": "El simulador programa los eventos auriculares y ventriculares. Las derivaciones de extremidades proyectan el vector frontal y las torácicas ilustran la progresión R/S. El tono del monitor sigue los eventos ventriculares con independencia de la polaridad de la derivación.",
-  "This project adds custom atrial and ventricular deformation, selectable structures and hand-drawn conduction paths to OrganUI’s adaptation of BodyParts3D 4.0. It is a schematic model. Valve motion, pressure, flow and patient-specific activation are outside its scope.": "El proyecto incorpora deformaciones auriculares y ventriculares, estructuras seleccionables y vías de conducción dibujadas a mano a la adaptación de BodyParts3D 4.0 de OrganUI. Es un modelo esquemático. No simula el movimiento de las válvulas, la presión, el flujo ni la activación de un paciente concreto.",
   "Initial tracing": "Registro inicial",
   "Potassium": "Potasio",
   "Creatinine": "Creatinina",

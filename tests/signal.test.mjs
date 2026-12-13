@@ -24,3 +24,32 @@ test('model checksum matches source manifest',async()=>{
  const data=await readFile(new URL('../public/models/heart.glb',import.meta.url));
  assert.equal(createHash('sha256').update(data).digest('hex'),m.runtime.sha256);
 });
+
+import {buildAtlas} from '../public/assets/app/anatomy.js';
+import {stopsFor} from '../public/assets/app/study.js';
+test('the procedural heart generates complete, finite anatomy independently of the reference GLB',()=>{
+ const parts=new Set();
+ buildAtlas((id,g)=>{
+  parts.add(id);
+  assert.ok(g.index.count>0);
+  for(const attr of ['normal','color','position'])assert.ok(g.attributes[attr].array.every(Number.isFinite),id);
+  assert.ok(g.index.array.every(i=>i<g.attributes.position.count),id);
+  assert.ok(g.boundingSphere.radius<2,id);
+ });
+ assert.equal(parts.size,14);
+});
+test('guided beats follow synthetic events in every language',()=>{
+ for(const [id,r] of Object.entries(rhythms))for(const lang of ['tr','en','es']){
+  const list=stopsFor(id,r,lang);
+  assert.equal(list.filter(s=>s.ask).length,1);
+  for(const [i,s] of list.entries()){
+   assert.ok(s.text.length>10);
+   assert.ok(s.time>(list[i-1]?.time??0)&&s.time<6);
+  }
+ }
+ const m=rhythms.mobitz, stops=stopsFor('mobitz',m,'tr');
+ assert.equal(heartState(m,1.91).phase,'a');
+ const held=heartState(m,stops[4].time);
+ assert.ok(held.blocked && held.ventricular===0 && held.ventricularPath===-1);
+ assert.equal(heartState(m,stops[5].time).phase,'r');
+});

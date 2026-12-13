@@ -132,6 +132,12 @@ export function heartState(rhythm, t) {
   if (fibrillation || flutter) phase = 'f';
   if (at >= -.038 && at < .053 && !flutter) phase = 'p';
   if (at >= .053 && at < .114 && !flutter && rhythm !== rhythms.vt && rhythm.modelKey !== 'vt') phase = 'a';
+  // In the Wenckebach lesson the second and third AV intervals
+  // progressively lengthen. Keep the AV cue on until the actual QRS.
+  if ((rhythm===rhythms.mobitz || rhythm.modelKey==='mobitz') && a && !a.blocked && at>=.053 && at<.24) {
+    const next=repeatEvents(rhythm,'ventricular',a.t,a.t+.32)[0];
+    if(next && t<next.t-.041) phase='a';
+  }
   if (blocked) phase = 'b';
   if (v && vt >= ventricularOnset && vt < (e ? .093 : .049)) phase = e ? 'e' : 'r';
   if (phase !== 'p' && phase !== 'r' && phase !== 'e' && phase !== 'b' && vt >= (rhythm.tDelay ?? .245) - .06 && vt < (rhythm.tDelay ?? .245) + .082) phase = 't';

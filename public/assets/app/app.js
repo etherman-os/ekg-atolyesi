@@ -1,3 +1,4 @@
+import {stopsFor} from './study.js';
 import { languagePath, translate } from './i18n.js';
 import { Chart } from './chart.js';
 import { Monitor } from './audio.js';
@@ -92,7 +93,7 @@ function updateView() {
   });
   if (view === 'derivasyonlar') updateAtlas();
   if (view === 'pratik' && !quizReady) updateQuiz();
-  if (view !== 'simulator') setPlaying(false);
+  if (view !== 'simulator') { leaveTour(); setPlaying(false); }
   else { loadModel(); redraw(); }
   updateAddress();
 }
@@ -167,6 +168,8 @@ function useRhythm(id, user = true) {
 }
 
 function updateLesson() {
+  leaveTour();
+  tourOpen.hidden=!!custom;
   const info = currentLesson(), r = scenario();
   $('#rhythm-name').textContent = custom?.name || info.name[lang];
   $('#rhythm-intro').textContent = custom?.intro ?? info.intro[lang];
@@ -513,11 +516,75 @@ function scheduleAudio() {
 }
 setInterval(scheduleAudio,45);
 
+// Reveal the strip up to each observation. Move the model on the same clock.
+const tour = $('#tour'), tourOpen = $('#tour-open'), tourText = $('#tour-text');
+const tourNext = $('#tour-next'), tourPrev = $('#tour-prev');
+const choose = (tr,en,es)=>({tr,en,es})[lang];
+let steps=[], stop=0, flight=null;
+function leaveTour() {
+  flight=null;
+  steps=[];
+  tour.hidden=true;
+  tourOpen.setAttribute('aria-expanded','false');
+  $('#single-chart').classList.remove('partial');
+}
+function showStop(i,animate=true){
+  stop=i;
+  const item=steps[i];
+  // Leave the quiet interval after a dropped impulse visible.
+  $('#single-chart').style.setProperty('--reveal',rhythmId==='mobitz'&&i===4?'7%':'2px');
+  tourPrev.disabled=i===0;
+  tourNext.textContent=item.ask?choose('Göster','Reveal','Revelar'):i===steps.length-1?choose('Başa dön','Restart','Reiniciar'):choose('Sonraki →','Next →','Siguiente →');
+  $('#tour-index').textContent=(i+1)+' / '+steps.length;
+  const duration=Math.min(1650,Math.max(450,Math.abs(item.time-time)*3200));
+  if(motion.matches||!animate||item.time<=time){
+    flight=null; seek(item.time);tourText.textContent=item.text;
+  }else{
+    flight={from:time,to:item.time,start:performance.now(),duration};
+    tourText.textContent=choose('İmleci ve kalbi birlikte izle.','Watch the cursor and heart together.','Sigue el cursor y el corazón a la vez.');
+  }
+}
+function beginTour(){
+  if(custom)return;
+  setPlaying(false);
+  setStripMode('single');
+  setMeasure(false);
+  if(single.guides)$('#wave-guides').click();
+  $('[data-model-mode=electrical]').click();
+  $('#fit-heart').click();
+  setModelLead(null);
+  steps=stopsFor(rhythmId,scenario(),lang);
+  tour.hidden=false;
+  tourOpen.setAttribute('aria-expanded','true');
+  $('#single-chart').classList.add('partial');
+  showStop(0,false);
+}
+tourOpen.addEventListener('click',()=>steps.length?leaveTour():beginTour());
+tourPrev.addEventListener('click',()=>showStop(Math.max(0,stop-1),false));
+tourNext.addEventListener('click',()=>{
+  if(flight){showStop(stop,false);return}
+  showStop((stop+1)%steps.length);
+});
+$('#tour-close').addEventListener('click',()=>{leaveTour();tourOpen.focus({preventScroll:true})});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&steps.length)$('#tour-close').click();
+});
+document.addEventListener('click',e=>{
+  if(steps.length&&e.target.closest('.transport,.paper-meta,#single-chart,.ecg-modes button,.phase-buttons,[data-model-mode],#slow-heart,.topnav'))leaveTour();
+},true);
+$('#timeline').addEventListener('input',leaveTour);
+$('#single-chart').addEventListener('keydown',leaveTour);
+
+
 function tick(now) {
   const delta = Math.max(0,(now - (lastFrame || now)) / 1000);
   lastFrame = now;
   if (view === 'simulator') {
-    if (playing && !document.hidden) {
+    if (flight && !document.hidden) {
+      const f=Math.min(1,Math.max(0,(now-flight.start)/flight.duration));
+      advance(flight.from+(flight.to-flight.from)*f);
+      if(f===1){flight=null;tourText.textContent=steps[stop].text}
+    } else if (playing && !document.hidden) {
       const next = time + delta * speed;
       advance(next);
     } else model?.draw(currentState(),time);
@@ -549,4 +616,9 @@ setPlaying(playing);
 setLead(lead);
 setStripMode(stripMode);
 updateView();
+if(view==='simulator'&&query.get('study')==='1'){
+  beginTour();
+  const direct=new URL(location.href);
+  direct.searchParams.delete('study');history.replaceState(null,'',direct);updateAddress();
+}
 requestAnimationFrame(tick);

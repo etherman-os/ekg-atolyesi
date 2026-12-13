@@ -1,20 +1,21 @@
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {buildAtlas} from './anatomy.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
-// Atlas plate. BodyParts3D supplies the static reference surfaces only.
+// The atlas geometry is generated locally from authored profiles.
 // Regional shortening and conduction are schematic educational motion.
 const v=(...p)=>new T.Vector3(...p);
 const ink={
- 'ventricular-wall':0xb94439,'left-atrium':0xc05b4c,'right-atrium':0x994153,
+ 'ventricular-wall':0xa73336,'left-atrium':0xa94a43,'right-atrium':0x85364b,
  'left-ventricle':0xd4785a,'right-ventricle':0x845570,
- 'ascending-aorta':0xd2644e,'aortic-arch':0xd2644e,
- 'pulmonary-trunk':0x646b92,'superior-vena-cava':0x4d637f,
- 'left-coronary':0xffb275,'right-coronary':0xf5a36a
+ 'ascending-aorta':0xce5044,'aortic-arch':0xce5044,
+ 'pulmonary-trunk':0x505e92,'superior-vena-cava':0x3c5989,
+ 'left-coronary':0xffbc77,'right-coronary':0xfdb471,
+ 'caval-return':0x455c8d,'pulmonary-return':0xbf5754,'venous-network':0x597ca0
 };
 const inside=id=>id?.endsWith('-ventricle');
 const targets={anterior:v(.43,-.61,1.1),inferior:v(.2,-1.24,.59),lateral:v(.98,-.66,.35)};
-const SA=[-.71,.62,.50],AV=[-.22,.035,.32],H=[-.15,-.19,.37];
+const SA=[-.774,.614,.291],AV=[-.24,.061,.372],H=[-.135,-.157,.536];
 const paths=[
  ['a',0,1,SA,[-.62,.42,.63],[-.42,.24,.57],AV],
  ['a',.14,1,SA,[-.18,.52,.23],[.16,.33,-.06],[.37,.04,-.24]],
@@ -51,17 +52,25 @@ vec3 pulse(vec3 p) {
    p.xz*=(1.+beat*.017);
    return p;
  }
- float q=wall*beat*(1.-extra*.16*p.x);
+ float q=wall*beat*(1.-extra*.16*p.x)*(.94+.12*cos(p.y*3.14+p.x));
  vec2 axis=vec2(.50-.54*base,.37);
  vec2 d=p.xz-axis;
  float twist=(.148-.211*base)*q;
  mat2 r=mat2(cos(twist),sin(twist),-sin(twist),cos(twist));
  p.xz=axis+(r*d)*(1.-q*vec2(.135,.105));
- p.y+=q*(.071-.185*base);
+ p.y+=q*(.092-.212*base);
  return p;
 }
 `;
 const fragment=`
+uniform float auricleFront;
+uniform float ventricularFront;
+uniform float extra;
+uniform float tissue;
+uniform float afNoise;
+uniform float clockSeconds;
+uniform float guided;
+uniform float activeMuscle;
 varying vec3 atlasPoint;
 float hash3(vec3 p){
  p=fract(p*.1031);p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);
@@ -74,10 +83,11 @@ float noise3(vec3 p){
 }
 `;
 function tissue(id,u){
- const muscle=id.endsWith('atrium')?1:inside(id)||id.includes('coronary')||id.endsWith('wall')?2:3;
- const mat=new T.MeshStandardMaterial({color:ink[id]??0xb05149,roughness:id.includes('coronary')?.34:.49,side:T.DoubleSide});
+ const muscle=id.endsWith('atrium')?1:inside(id)||id.includes('coronary')||id==='venous-network'||id.endsWith('wall')?2:3;
+ const mat=new T.MeshStandardMaterial({vertexColors:true,color:ink[id]??0xb05149,roughness:id.includes('coronary')?.31:.424,side:T.DoubleSide});
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{tissue:{value:muscle}});
+  Object.assign(s.uniforms,u,{tissue:{value:muscle},
+    activeMuscle:{value:Number(id.endsWith('atrium')||id==='ventricular-wall')}});
   s.vertexShader=vertex+s.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 n=normalize(normal);
@@ -91,7 +101,18 @@ function tissue(id,u){
    float grain=noise3(p*19.);
    float wide=noise3(p*4.4);
    float fibre=noise3(vec3(p.x*18.,(p.y+.40*p.x+.16*p.z+.075*wide)*146.,p.z*24.));
-   diffuseColor.rgb*=.76+.29*wide+.14*grain+.105*fibre;
+   diffuseColor.rgb*=.61+.43*wide+.19*grain+.19*fibre;
+   // A teaching cue on muscle, not a field solution or a map of voltage.
+   if(guided>.5 && activeMuscle>.5){
+     bool upper=tissue<1.5;
+     float progress=upper?auricleFront:ventricularFront;
+     float arrival=upper ? distance(p,vec3(-.77,.61,.29))*.475 :
+       mix(.22+.43*(p.y+1.45)+.16*abs(p.x-.3),distance(p,vec3(.83,-.98,.52))*.48,extra);
+     float band=progress<0.?0.:exp(-55.*pow(abs(progress-arrival),2.));
+     if(upper&&afNoise>.5)band=.30*smoothstep(.55,.83,noise3(p*5.+clockSeconds*3.));
+     vec3 highlight=upper?vec3(1.,.50,.04):vec3(.025,.78,.70);
+     diffuseColor.rgb=mix(diffuseColor.rgb,highlight,.68*band);
+   }
    diffuseColor.rgb+=vec3(.058,.032,.019)*smoothstep(.54,.95,wide*.6+grain*.4);
   `);
  };
@@ -130,51 +151,6 @@ function pathway([kind,start,end,...coordinates]){
  return {group,update}
 }
 
-// Reconstruct a new triangular surface from each BodyParts3D reference part.
-// One centroid per face, edge flips across paired faces (sqrt(3) subdivision).
-// Preserve original silhouettes at boundaries, seams and non-manifold edges.
-function surface(source) {
- const pos=source.getAttribute('position'),ids=source.index?.array;
- if(!ids){const mesh=source.clone();mesh.computeVertexNormals();return mesh;}
- const n=pos.count;
- const out=new Float32Array(3*n+ids.length);
- const triangles=[],edges=new Map(),fixed=new Uint8Array(n),degree=new Uint16Array(n);
- const sums=new Float32Array(n*3);
- for(let i=0;i<n;i++)out.set([pos.getX(i),pos.getY(i),pos.getZ(i)],3*i);
- function side(a,b,c) {
-   const key=Math.min(a,b)*n+Math.max(a,b);
-   let pair=edges.get(key);
-   if(!pair){
-     pair=[];edges.set(key,pair);
-     degree[a]++;degree[b]++;
-     for(let k=0;k<3;k++){
-       sums[3*a+k]+=out[3*b+k];sums[3*b+k]+=out[3*a+k];
-     }
-   }
-   pair.push(a,b,c);
- }
- for(let i=0;i<ids.length;i+=3){
-   const a=ids[i],b=ids[i+1],c=ids[i+2],center=n+i/3;
-   for(let k=0;k<3;k++)
-     out[center*3+k]=(out[3*a+k]+out[3*b+k]+out[3*c+k])/3;
-   side(a,b,center);side(b,c,center);side(c,a,center);
- }
- for(const e of edges.values()){
-   const [a,b,c,d,f,g]=e;
-   if(e.length===6&&a===f&&b===d)triangles.push(a,g,c,b,c,g);
-   else{fixed[a]=fixed[b]=1;triangles.push(...e)}
- }
- for(let i=0;i<n;i++){
-   if(fixed[i]||degree[i]<3)continue;
-   const strength=(4-2*Math.cos(2*Math.PI/degree[i]))/9;
-   for(let k=3*i;k<3*i+3;k++)out[k]+=strength*(sums[k]/degree[i]-out[k]);
- }
- const mesh=new T.BufferGeometry();
- mesh.setAttribute('position',new T.BufferAttribute(out,3));
- mesh.setIndex(triangles);mesh.computeVertexNormals();mesh.computeBoundingSphere();
- return mesh;
-}
-
 export function createHeart(dom,{annotate,select,ready,failed}) {
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
@@ -192,18 +168,20 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
  const tissueParts=[],electric=new T.Group(),tracks=paths.map(pathway);
  const nodes=[marker(.049,0xffc44c),marker(.046,0x5ce2df)];
  nodes[0].position.set(...SA);nodes[1].position.set(...AV);
- electric.add(...tracks.map(x=>x.group),...nodes);
+ const stop=new T.Mesh(new T.RingGeometry(.092,.118,32),new T.MeshBasicMaterial({color:0xffc457,depthTest:false,transparent:true,side:T.DoubleSide}));
+ stop.position.set(...AV);stop.renderOrder=17;stop.visible=false;
+ electric.add(stop,...tracks.map(x=>x.group),...nodes);
  const axis=new T.ArrowHelper(v(1,0,0),v(0,-.02,0),1.74,0x004f59,.19,.14);
  axis.children.forEach(c=>{c.renderOrder=15;c.material.depthTest=false;c.material.transparent=true});
  const region=marker(.085,0xffed99);region.visible=false;axis.visible=false;
  scene.add(electric,axis,region);
- const u={clockSeconds:{value:0},afNoise:{value:0},beat:{value:0},atria:{value:0},extra:{value:0}};
+ const u={auricleFront:{value:-1},ventricularFront:{value:-1},guided:{value:0},clockSeconds:{value:0},afNoise:{value:0},beat:{value:0},atria:{value:0},extra:{value:0}};
  let mode='electrical',chosen='',dirty=true,previousPhase,previous=NaN,w=0,h=0,back=false,down;
  const invalidate=()=>{dirty=true};
  const resize=()=>{
    w=dom.clientWidth;h=dom.clientHeight;
    if(!w||!h)return;
-   const radius=Math.max(1.89,1.68*h/w);
+   const radius=Math.max(1.94,1.74*h/w);
    camera.top=radius;camera.bottom=-radius;camera.right=radius*w/h;camera.left=-camera.right;
    camera.updateProjectionMatrix();renderer.setSize(w,h,false);invalidate();
  };
@@ -212,22 +190,18 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
    electric.visible=mode==='electrical';
    const focus=electric.visible?'':chosen;
    tissueParts.forEach(m=>{
-     m.visible=inside(m.name)?focus===m.name:!(inside(focus)&&m.name==='ventricular-wall');
+     m.visible=inside(m.name)?focus===m.name:!(inside(focus)&&(m.name==='ventricular-wall'||m.name==='venous-network'||m.name.includes('coronary')));
      m.material.color.set(ink[m.name]??0xaa5953);
      if(focus&&m.name!==focus)m.material.color.lerp(new T.Color(0xbab0a6),.71);
      m.material.emissive.set(m.name===focus?0x4e130b:0x000000);
    });invalidate();
  }
- new GLTFLoader().load('/models/heart.glb',asset=>{
-   asset.scene.traverse(x=>{
-     if(!x.isMesh)return;
-     const id=x.userData.structureId||x.name;
-     const mesh=new T.Mesh(surface(x.geometry),tissue(id,u));
-     mesh.name=id;mesh.frustumCulled=false;
-     tissueParts.push(mesh);scene.add(mesh);
-   });
-   display();resize();dom.dataset.ready='true';ready();
- },undefined,failed);
+ buildAtlas((id,geometry)=>{
+   const mesh=new T.Mesh(geometry,tissue(id,u));
+   mesh.name=id;mesh.frustumCulled=false;
+   tissueParts.push(mesh);scene.add(mesh);
+ });
+ display();resize();dom.dataset.ready='true';ready();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.hidden=true;failed()});
  canvas.addEventListener('webglcontextrestored',()=>{canvas.hidden=false;invalidate();ready()});
  const zoom=f=>{camera.zoom=T.MathUtils.clamp(camera.zoom/f,.68,2.5);camera.updateProjectionMatrix();invalidate()};
@@ -261,9 +235,13 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
     previous=time;previousPhase=s.phase;
     u.clockSeconds.value=time;u.afNoise.value=Number(s.fibrillation);
     u.beat.value=s.ventricular;u.atria.value=s.atrial;u.extra.value=Number(s.ectopic);
+    u.guided.value=Number(electric.visible);
+    u.auricleFront.value=s.flutter?-1:s.atrialPath;
+    u.ventricularFront.value=s.ventricularPath;
     if(electric.visible){
       nodes[0].visible=!s.fibrillation&&!s.flutter;nodes[1].scale.setScalar(s.blocked?1.75:s.av?1.35:1);
       nodes[1].material.color.set(s.blocked?0xffb848:0x5ce2df);
+      stop.visible=s.blocked;stop.quaternion.copy(camera.quaternion);
       tracks.forEach(x=>x.update(s));
     }
     renderer.render(scene,camera);

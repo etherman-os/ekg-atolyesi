@@ -38,7 +38,7 @@ The build produces `dist/` with versioned JavaScript and CSS for cache-safe stat
 
 This is an educational, non-clinical simulator, not a medical device. ECG morphology, timing and contraction are simplified. No patient monitoring, real ECG interpretation or individualized treatment recommendations. The bundled model has not received independent clinical validation.
 
-Original application code: MIT. Anatomy asset: CC BY 4.0; see [third-party notices](THIRD_PARTY_NOTICES.md) and [model provenance](public/models/PROVENANCE.md). Fonts and Three.js retain their own licenses.
+Original application code: MIT. The [new procedural heart](public/models/ATLAS.md) uses author-defined geometry. See [third-party notices](THIRD_PARTY_NOTICES.md) for the archived reference assets. Fonts and Three.js retain their own licenses.
 
 See [DESIGN.md](DESIGN.md) and [WRITING.md](WRITING.md) before making UI or copy changes. Contributions and reproducible bug reports are welcome.
 

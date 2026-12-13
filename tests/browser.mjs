@@ -16,7 +16,7 @@ if(server) await new Promise(r=>setTimeout(r,500));
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-  page.on('response',r=>{if(r.status()>=400&&!r.url().includes('heart-poster.webp'))errors.push(r.status()+' '+r.url());});
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
   await page.addInitScript(()=>{
     const real=window.AudioContext;
     if(!real)return;

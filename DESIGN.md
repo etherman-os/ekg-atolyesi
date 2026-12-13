@@ -10,9 +10,13 @@ Use Source Serif for headings, Source Sans for controls and text, and IBM Plex M
 
 - Use simulation seconds for play, seek, slow motion, phase jumps and monitor audio. Honor reduced motion on initial load.
 - Each trace calculates a common paper unit for its horizontal and vertical axes. The 1 mV calibration pulse spans 200 ms. Small squares represent 40 ms. Screen pixels are responsive, not a printed physical scale.
-- The 3D engine remeshes the eleven reference parts at load time. Deform atrial tissue, ventricular walls, coronary surfaces and large vessels separately. Keep the anatomy reference and license intact. Conduction paths, material, motion and timing are teaching illustrations. They have no patient-specific meaning.
+- The new atlas sweeps asymmetric short-axis profiles and branch curves at runtime without loading a reference mesh. Deform atrial tissue, ventricular walls, coronary surfaces and large vessels separately. Keep the archived anatomy reference and its license intact. Conduction paths, material, motion and timing are teaching illustrations. They have no patient-specific meaning.
 - Keep direct links to case work free of WebGL initialization until the simulator is used. Test low-motion scrubbing in anatomy mode with node tests/atlas.mjs against an already running build.
 - At first root visit choose Turkish for tr or tr-* and English otherwise. Manual selections and direct Spanish links remain available.
+
+## Follow a beat
+
+Hide the future strip during a question. Let the learner predict and then reveal the next event. Use the actual synthetic events to position stops, play the transition slowly and honor reduced motion. Keep the WebGL backing resolution independent of the CSS frame. Verify visible tissue and all four margins at high density. The resize test must exercise the canvas, not only document overflow.
 
 ## Release review
 

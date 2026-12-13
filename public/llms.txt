@@ -2,7 +2,7 @@
 
 Etkileşimli tıp eğitimi. Sentetik DII EKG şeridi, 3B kalp hareketi ve elektriksel iletim ortak bir zaman çizelgesi kullanır. Girişimler ve tedavi önerileri içermez. 3B hareket şematiktir.
 
-Interactive medical education in Turkish and English. Twelve selectable synthetic leads, schematic 3D motion and electrical conduction share a timeline. It is not a diagnostic tool.
+Interactive medical education in Turkish, English and Spanish. Twelve selectable synthetic leads, schematic 3D motion and electrical conduction share a timeline. It is not a diagnostic tool.
 
 - [Türkçe simülatör](https://drberkay.com/): Sinüs ritmi, sinüs bradikardisi, sinüs taşikardisi, atriyal fibrilasyon, 2:1 atriyal flutter, ventriküler erken vuru, Mobitz I ve monomorfik ventriküler taşikardi.
 - [English simulator](https://drberkay.com/en/): Eight rhythm lessons, a timing caliper and practice with explanations.
@@ -10,4 +10,4 @@ Interactive medical education in Turkish and English. Twelve selectable syntheti
 - [ECG basics and electrode placement](https://drberkay.com/#ogren)
 - [Emergency lab cases and scenario editor](https://drberkay.com/#vakalar)
 - [ECG references](https://drberkay.com/#kaynaklar)
-- [Model attribution](https://drberkay.com/models/ATTRIBUTION.md)
+- [Original model notes](https://drberkay.com/models/ATLAS.md)

@@ -89,6 +89,7 @@ export class Chart {
     if(!this.cursor||!this.scale)return;
     this.cursor.hidden=time<this.start||time>this.start+this.range;
     if(this.cursor.hidden)return;
+    this.el.style.setProperty('--now',this.scale.x(time)+'px');
     this.cursor.style.transform='translate3d('+this.scale.x(time)+'px,0,0)';
     this.cursor.firstElementChild.style.top=this.scale.y(this.sample(time,this.lead))+'px';
   }
