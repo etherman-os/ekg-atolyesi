@@ -203,7 +203,7 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
  const resize=()=>{
    w=dom.clientWidth;h=dom.clientHeight;
    if(!w||!h)return;
-   const radius=Math.max(1.72,1.48*h/w);
+   const radius=Math.max(1.89,1.68*h/w);
    camera.top=radius;camera.bottom=-radius;camera.right=radius*w/h;camera.left=-camera.right;
    camera.updateProjectionMatrix();renderer.setSize(w,h,false);invalidate();
  };

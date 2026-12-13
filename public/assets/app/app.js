@@ -312,11 +312,14 @@ $$('[data-model-mode]').forEach(button => button.addEventListener('click', () =>
   if (modelMode === 'electrical') activeStructure = '';
   model?.setMode(modelMode,activeStructure); updateModelFoot();
 }));
-$('#front-back').addEventListener('click', () => {
-  const back = model?.flip();
+function updateFacing(back) {
   $('#view-name').textContent = t(back ? 'back' : 'front');
-  $('#front-back').setAttribute('aria-label', t(back ? 'front' : 'back'));
-});
+  const label = t(back ? 'front' : 'back');
+  $('#front-back').setAttribute('aria-label', label);
+  $('#front-back').title = label;
+}
+$('#front-back').addEventListener('click', () => updateFacing(model?.flip()));
+$('#fit-heart').addEventListener('click', () => { model?.reset(); updateFacing(false); });
 $('#zoom-in').addEventListener('click', () => model?.zoom(.87));
 $('#zoom-out').addEventListener('click', () => model?.zoom(1.15));
 function selectStructure(id) {
@@ -441,7 +444,7 @@ function updateAtlas() {
   $('#plane-name').textContent = t(plane);
   $('#vector').innerHTML = vectorDiagram(plane,lead);
   $('#show-vector').addEventListener('click', () => {
-    setModelLead(lead); model?.reset(); $('#view-name').textContent = t('front');
+    setModelLead(lead); model?.reset(); updateFacing(false);
     location.hash = 'simulator';
   });
   for (const [id, chart] of atlasCharts) {
