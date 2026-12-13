@@ -3,7 +3,7 @@ import { Chart } from './chart.js';
 import { Monitor } from './audio.js';
 import { anatomy, labels, leadInfo, lessons, phases } from './content.js';
 import { icon } from './icons.js';
-import { heartState, leadOrder, leads, phaseTime, repeatEvents, rhythms } from './signal.js';
+import { prepareSignal, heartState, leadOrder, leads, phaseTime, repeatEvents, rhythms } from './signal.js';
 import { installModules } from './modules.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -23,6 +23,18 @@ const practice = new Chart($('.quiz-chart'));
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const viewNames = ['simulator','ogren','derivasyonlar','pratik','vakalar','kaynaklar'];
 const pageLength = 6;
+// Rhythms are plotted from their actual synthetic strips, including dropped beats.
+for(const button of document.querySelectorAll('[data-rhythm]')){
+  const rhythm=rhythms[button.dataset.rhythm];
+  if (!rhythm) continue;
+  const sample=prepareSignal(rhythm,0,3.6);
+  const trace=Array.from({length:540},(_,i)=> (i?'L':'M')+(i/3).toFixed(1)+' '+(14-9*sample(i/150,'II')).toFixed(2)).join('');
+  const icon=button.querySelector('svg');
+  if(!icon)continue;
+  icon.setAttribute('viewBox','0 0 180 26');
+  icon.setAttribute('preserveAspectRatio','none');
+  icon.innerHTML='<path d="'+trace+'" fill="none" stroke="currentColor" stroke-width="1.15" vector-effect="non-scaling-stroke"/>';
+}
 let rhythmId = startRhythm, lead = startLead, view = 'simulator', modelMode = 'electrical';
 let model, activeStructure = '', modelLead = null, custom = null;
 let playing = !motion.matches, speed = 1, time = rhythms[startRhythm].atrial[0]?.t ?? rhythms[startRhythm].ventricular[0]?.t ?? .2, page = 0, lastFrame = 0, lastPhase = '';
@@ -81,7 +93,7 @@ function updateView() {
   if (view === 'derivasyonlar') updateAtlas();
   if (view === 'pratik' && !quizReady) updateQuiz();
   if (view !== 'simulator') setPlaying(false);
-  else redraw();
+  else { loadModel(); redraw(); }
   updateAddress();
 }
 window.addEventListener('hashchange', () => { updateView(); window.scrollTo(0, 0); });
@@ -331,7 +343,7 @@ function updateModelFoot() {
       $('#structure-select').focus({preventScroll:true});
     });
   } else {
-    foot.innerHTML = `<span class="legend"><span><i style="--dot:#c87924"></i>${local('Atriyal aktivasyon','Atrial activation')}</span><span><i style="--dot:#b1597f"></i>${local('Ventriküler aktivasyon','Ventricular activation')}</span></span>${modelLead ? `<button type="button" class="outline" id="hide-vector">${modelLead} · ${local('Yönü gizle','Hide direction')}</button>` : ''}`;
+    foot.innerHTML = `<span class="legend"><span><i style="--dot:#c87924"></i>${local('Atriyal aktivasyon','Atrial activation')}</span><span><i style="--dot:#087d82"></i>${local('Ventriküler aktivasyon','Ventricular activation')}</span></span>${modelLead ? `<button type="button" class="outline" id="hide-vector">${modelLead} · ${local('Yönü gizle','Hide direction')}</button>` : ''}`;
     const slow = document.createElement('button');
     slow.type = 'button'; slow.id = 'slow-heart'; slow.className = 'outline';
     slow.textContent = local('Ağır çekim · ¼×','Slow motion · ¼×');
@@ -373,19 +385,25 @@ function modelFailure() {
   $('#model-callouts').replaceChildren();
   $$('.model-viewtools button').forEach(b => { b.disabled = true; });
 }
-import('./heart.js').then(({createHeart}) => {
-  model = createHeart($('#model-canvas'), {
-    annotate, select:selectStructure, failed:modelFailure,
-    ready() {
-      $('#model-status').hidden = true;
-      $('#model-fallback').hidden = true;
-      $$('.model-viewtools button').forEach(b => { b.disabled = false; });
-    },
-  });
-  model.setMode(modelMode,activeStructure);
-  model.setLead(modelLead);
-  model.setTerritory(custom?.territory);
-}).catch(modelFailure);
+// Direct case and lesson links do not need the 3D assets until simulation.
+let modelRequested = false;
+function loadModel() {
+  if (modelRequested) return;
+  modelRequested = true;
+  import('./heart.js').then(({createHeart}) => {
+    model = createHeart($('#model-canvas'), {
+      annotate, select:selectStructure, failed:modelFailure,
+      ready() {
+        $('#model-status').hidden = true;
+        $('#model-fallback').hidden = true;
+        $$('.model-viewtools button').forEach(b => { b.disabled = false; });
+      },
+    });
+    model.setMode(modelMode,activeStructure);
+    model.setLead(modelLead);
+    model.setTerritory(custom?.territory);
+  }).catch(modelFailure);
+}
 
 function vectorDiagram(plane, selected) {
   const frontal = { I:0, II:60, III:120, aVR:210, aVL:330, aVF:90 };

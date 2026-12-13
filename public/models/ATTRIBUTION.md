@@ -16,3 +16,5 @@ Legacy OBJ headers cite CC BY-SA 2.1 Japan and link to the same official archive
 The MIT license for original application code does not relicense this model or its derived screenshots. Preserve this attribution, the model license link, and the modification notice when redistributing the model or images of it. DBCLS does not endorse this demonstration. The source release notes caution that the database can contain missing or incorrect anatomical representations.
 
 Changes in EKG Atölyesi: rendering palette, schematic conduction paths and lead arrows, and runtime chamber deformation. The bundled GLB geometry is unmodified. The accompanying poster is a render of that model with the project's material palette.
+
+Atlas preview modifications by EKG Atölyesi: runtime centroid subdivision with edge flips, new normal fields, regional tissue deformation, procedural materials and illustrative conduction tracks. The bundled reference GLB is unchanged.

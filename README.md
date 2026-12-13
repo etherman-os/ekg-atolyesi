@@ -1,6 +1,8 @@
 # EKG Atölyesi / ECG Workshop
 
-[Canlı uygulama / Live demo](https://drberkay.com/) · [English](https://drberkay.com/en/) · [Español](https://drberkay.com/es/)
+**Atlas önizlemesi** · Bu dalda kâğıt şerit, kalp animasyonu ve atlas arayüzü yeniden kuruldu. Aşağıdaki bağlantılar ana yayını açar.
+
+[Ana yayın / Production](https://drberkay.com/) · [English](https://drberkay.com/en/) · [Español](https://drberkay.com/es/)
 
 Eğitim amaçlı, tarayıcıda çalışan açık kaynak EKG simülatörü. Sekiz ritim, 12 derivasyon, eşzamanlı şematik 3B kalp, ritim karşılaştırma, ölçüm, elektrot yerleşimi, alıştırmalar ve sentetik acil vakalar.
 
@@ -15,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:8080/. The app supports Turkish, English and Spanish with browser language detection and manual selection. The editable HTML, CSS and ES modules live under `public/`; the site is designed to be served at the root of a domain.
+Open http://localhost:8080/. The app supports Turkish, English and Spanish with manual selection. First visits to the root use Turkish for a Turkish browser and English otherwise. Spanish remains available directly at /es/. The editable HTML, CSS and ES modules live under `public/`; the site is designed to be served at the root of a domain.
 
 ```sh
 npm test

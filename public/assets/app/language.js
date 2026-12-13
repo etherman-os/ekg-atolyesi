@@ -18,8 +18,7 @@
   }
   if (url.pathname !== '/' && url.pathname !== '/index.html') return;
   if (!supported.has(preference)) {
-    preference = (navigator.languages?.length ? navigator.languages : [navigator.language])
-      .map(code => code.toLowerCase().split('-')[0]).find(code => supported.has(code)) ?? 'en';
+    preference = /^tr(?:-|$)/i.test(navigator.language) ? 'tr' : 'en';
   }
   if (preference !== 'tr') {
     url.pathname = '/' + preference + '/';

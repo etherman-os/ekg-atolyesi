@@ -11,14 +11,14 @@ if(server)await new Promise(r=>setTimeout(r,500));
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('reports',{recursive:true});
 try{
- for(const [locale,code,path] of [['tr-TR','tr','/'],['en-US','en','/en/'],['es-MX','es','/es/'],['fr-FR','en','/en/']]){
+ for(const [locale,code,path] of [['tr-TR','tr','/'],['en-US','en','/en/'],['es-MX','en','/en/'],['es-ES','es','/es/'],['fr-FR','en','/en/']]){
   const p=await b.newPage({locale,reducedMotion:'reduce',viewport:{width:1440,height:900}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(base+'/?ritim=mobitz&lead=V4&ref=sinus#simulator',{waitUntil:'networkidle'});
+  await p.goto(base+(code==='es'?'/es/':'/')+'?ritim=mobitz&lead=V4&ref=sinus#simulator',{waitUntil:'networkidle'});
   await p.waitForSelector('#model-canvas[data-ready=true]',{timeout:15000});
   assert.equal(new URL(p.url()).pathname,path);assert.equal(await p.locator('html').getAttribute('lang'),code);
   assert.equal(await p.locator('#lead-select').inputValue(),'V4');assert.ok(await p.locator('#comparison').isVisible());
-  if(locale==='fr-FR'){await p.close();continue;}
+  if(locale==='fr-FR'||locale==='es-MX'){await p.close();continue;}
   const copy=[],findings=[];
   for(const view of ['simulator','ogren','derivasyonlar','pratik','vakalar','kaynaklar']){
    await p.evaluate(v=>location.hash=v,view);await p.locator('#'+view).waitFor({state:'visible'});
