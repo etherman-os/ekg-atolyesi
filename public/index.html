@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-  <title>EKG Atölyesi · Ritim Simülatörü ve 12 Derivasyon Atlası</title><meta name="description" content="EKG Atölyesi ile sekiz kalp ritmini, eşzamanlı 3B anatomiyi ve 12 derivasyonu incele. Şeridi durdur, aralıkları ölç ve pratik yap.">
+  <title>EKG Stüdyosu · Ritim Simülatörü ve 12 Derivasyon Atlası</title><meta name="description" content="EKG Stüdyosu ile sekiz kalp ritmini, eşzamanlı 3B anatomiyi ve 12 derivasyonu incele. Şeridi durdur, aralıkları ölç ve pratik yap.">
   <link rel="canonical" href="https://drberkay.com/">
   <link rel="alternate" hreflang="tr" href="https://drberkay.com/"><link rel="alternate" hreflang="en" href="https://drberkay.com/en/"><link rel="alternate" hreflang="es" href="https://drberkay.com/es/"><link rel="alternate" hreflang="x-default" href="https://drberkay.com/">
-  <meta property="og:title" content="EKG Atölyesi · Ritim Simülatörü ve 12 Derivasyon Atlası"><meta property="og:description" content="EKG Atölyesi ile sekiz kalp ritmini, eşzamanlı 3B anatomiyi ve 12 derivasyonu incele. Şeridi durdur, aralıkları ölç ve pratik yap.">
+  <meta property="og:title" content="EKG Stüdyosu · Ritim Simülatörü ve 12 Derivasyon Atlası"><meta property="og:description" content="EKG Stüdyosu ile sekiz kalp ritmini, eşzamanlı 3B anatomiyi ve 12 derivasyonu incele. Şeridi durdur, aralıkları ölç ve pratik yap.">
   <meta property="og:type" content="website"><meta property="og:url" content="https://drberkay.com/">
   <meta property="og:image" content="https://drberkay.com/models/atlas-heart.webp">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"EKG Atölyesi","description":"EKG Atölyesi ile sekiz kalp ritmini, eşzamanlı 3B anatomiyi ve 12 derivasyonu incele. Şeridi durdur, aralıkları ölç ve pratik yap.","url":"https://drberkay.com/","inLanguage":"tr","learningResourceType":"Interactive simulation","educationalLevel":"Medical students","isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"EKG Stüdyosu","description":"EKG Stüdyosu ile sekiz kalp ritmini, eşzamanlı 3B anatomiyi ve 12 derivasyonu incele. Şeridi durdur, aralıkları ölç ve pratik yap.","url":"https://drberkay.com/","inLanguage":"tr","learningResourceType":"Interactive simulation","educationalLevel":"Medical students","isAccessibleForFree":true}</script>
   <link rel="icon" href="/favicon.svg?v=atlas2"><link rel="stylesheet" href="/style.css">
 <script src="/assets/app/language.js"></script>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
@@ -14,38 +14,24 @@
 <body>
 <a href="#workspace" class="skip">İçeriğe geç</a>
 <header class="masthead"><div class="frame header-grid">
-  <a class="wordmark" href="#simulator"><span class="brandmark"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M1 13h3q1-4 2 0h2l1 3 2-13 2.2 18 1.9-8H17q2-6 4 0h2"/></svg></span><span>EKG Atölyesi</span></a>
+  <a class="wordmark" href="#simulator"><span class="brandmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56" fill="none" aria-hidden="true"><g stroke="#992f22" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="M9 20 7 10l6-1 1 8M17 15C16 4 36 4 36 16m-14 0c1-5 6-4 8 0M19 9l-2-4m8 2V2m6 6 2-4"/><path d="M22 23c5-9 15-10 21-7l-1 5c-7-2-13 0-15 5m-14 3C1 38 2 18 14 16c3 0 6 2 8 7"/><path d="M9 31C8 46 32 54 37 51c5-5 7-28-5-28-5 0-10 1-18 5" fill="#992f22"/><path d="M12 36c5-6 13-6 17-11-2 8 6 13 6 23m-7-18-5 8-7 1m8-2-1 5m8-8 5-4m-3 11-4 3" stroke="#fffaf0" stroke-width="1.5"/></g></svg></span><span>EKG Stüdyosu</span></a>
   <nav class="topnav" aria-label="Ana menü">
-    <a data-view="simulator" href="#simulator" aria-current="page">Simülatör</a><a data-view="ogren" href="#ogren" >EKG nedir?</a><a data-view="derivasyonlar" href="#derivasyonlar" >Derivasyon atlası</a><a data-view="pratik" href="#pratik" >Pratik</a><a data-view="vakalar" href="#vakalar" >Acil vakalar</a>
-  </nav>
+    <a data-view="simulator" href="#simulator" aria-current="page">Ritimler</a><a data-view="ogren" href="#ogren" >EKG temelleri</a><a data-view="derivasyonlar" href="#derivasyonlar" >Derivasyon atlası</a><a data-view="pratik" href="#pratik" >Alıştırmalar</a><a data-view="vakalar" href="#vakalar" >Vakalar</a>
+  <a data-view="editor" href="#editor">Vaka editörü</a><a data-view="kaynaklar" href="#kaynaklar">Kaynaklar</a></nav>
   <div class="header-tools">
     <nav class="language-links mono" aria-label="Dil"><a data-language="tr" href="/?lang=tr" hreflang="tr" lang="tr" aria-label="Türkçe" aria-current="page">TR</a><a data-language="en" href="/en/?lang=en" hreflang="en" lang="en" aria-label="English" >EN</a><a data-language="es" href="/es/?lang=es" hreflang="es" lang="es" aria-label="Español" >ES</a></nav>
-    <nav class="author-links" aria-label="Yazarın bağlantıları">
-      <a href="https://etherman.org/tr/" target="_blank" rel="noopener">Etherman</a>
-      <a href="https://x.com/Berkayd48" target="_blank" rel="noopener" aria-label="X · @Berkayd48">X</a>
-    </nav>
+    
   </div>
 </div></header>
 <div class="frame body-grid">
- <aside class="sidebar" aria-label="Ritim kütüphanesi" id="library">
-  <div class="side-title"><span class="side-rule"></span><h2>Ritim kütüphanesi</h2></div>
-  <label class="mobile-select"><span>Ritim kütüphanesi</span><select id="mobile-rhythm">
-    <optgroup label="Sinüs ritimleri"><option value="sinus">Normal sinüs ritmi</option><option value="brady">Sinüs bradikardisi</option><option value="tachy">Sinüs taşikardisi</option></optgroup><optgroup label="Atriyal ritimler"><option value="af">Atriyal fibrilasyon</option><option value="flutter">Atriyal flutter (2:1)</option></optgroup><optgroup label="İletim ve ventrikül"><option value="pvc">Ventriküler erken vuru</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Monomorfik ventriküler taşikardi</option></optgroup>
-  </select></label>
-  <div class="rhythm-group"><h3>Sinüs ritimleri</h3><div>
-    <button class="rhythm-link" data-rhythm="sinus" aria-pressed="true"><span>Normal sinüs ritmi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="brady" aria-pressed="false"><span>Sinüs bradikardisi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="tachy" aria-pressed="false"><span>Sinüs taşikardisi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-  </div></div><div class="rhythm-group"><h3>Atriyal ritimler</h3><div>
-    <button class="rhythm-link" data-rhythm="af" aria-pressed="false"><span>Atriyal fibrilasyon</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="flutter" aria-pressed="false"><span>Atriyal flutter (2:1)</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-  </div></div><div class="rhythm-group"><h3>İletim ve ventrikül</h3><div>
-    <button class="rhythm-link" data-rhythm="pvc" aria-pressed="false"><span>Ventriküler erken vuru</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="mobitz" aria-pressed="false"><span>Mobitz I (Wenckebach)</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="vt" aria-pressed="false"><span>Monomorfik ventriküler taşikardi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-  </div></div>
-  <div class="side-bottom"><a href="#pratik">Ritim alıştırmaları <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
- </aside>
+ 
 
  <main id="workspace">
   <section id="simulator" class="view">
    <div class="hero">
-    <div><h1 id="rhythm-name">Normal sinüs ritmi</h1><p id="rhythm-intro">Sinüs düğümünden ventriküllere yayılan uyarıyı kalp modeli ve EKG şeridinde aynı anda izle.</p></div>
+    <div><div class="rhythm-chooser"><h1 id="rhythm-name">Normal sinüs ritmi</h1><label class="mobile-select"><span>Ritim kütüphanesi</span><select id="mobile-rhythm">
+    <optgroup label="Sinüs ritimleri"><option value="sinus">Normal sinüs ritmi</option><option value="brady">Sinüs bradikardisi</option><option value="tachy">Sinüs taşikardisi</option></optgroup><optgroup label="Atriyal ritimler"><option value="af">Atriyal fibrilasyon</option><option value="flutter">Atriyal flutter (2:1)</option></optgroup><optgroup label="İletim ve ventrikül"><option value="pvc">Ventriküler erken vuru</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Monomorfik ventriküler taşikardi</option></optgroup>
+  </select></label></div><p id="rhythm-intro">Sinüs düğümünden ventriküllere yayılan uyarıyı kalp modeli ve EKG şeridinde aynı anda izle.</p></div>
     <div class="rate"><span class="rate-title mono">Ortalama ventrikül hızı</span><div><strong id="rate-number">72</strong><span class="mono">atım/dk</span></div></div>
    </div>
 
@@ -65,7 +51,7 @@
     <div id="paper" class="paper"><div id="primary-caption" class="strip-caption" hidden><span>3B kalpte izlenen ritim</span><strong id="primary-name"></strong></div><div id="single-chart" class="chart" tabindex="0" role="region" aria-label="EKG şeridi"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div><div id="comparison" hidden>
       <label class="strip-caption" for="reference-select"><span>Karşılaştırma ritmi</span><select id="reference-select" class="select-plain"><option value="sinus">Normal sinüs ritmi</option><option value="brady">Sinüs bradikardisi</option><option value="tachy">Sinüs taşikardisi</option><option value="af">Atriyal fibrilasyon</option><option value="flutter">Atriyal flutter (2:1)</option><option value="pvc">Ventriküler erken vuru</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Monomorfik ventriküler taşikardi</option></select></label>
       <div id="reference-chart" class="chart" tabindex="0" role="region" aria-label="Karşılaştırma şeridi"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div></div><div id="multi-chart" class="multi-chart" hidden></div></div>
-    <div class="tour-bar"><button type="button" id="tour-open" aria-expanded="false" aria-controls="tour">Atımı adım adım izle</button></div>
+    
     <div id="tour" hidden>
      <p id="tour-text" aria-live="polite"></p>
      <div class="tour-controls"><span id="tour-index" class="mono"></span><button id="tour-prev">Geri</button><button id="tour-next" class="solid"></button><button id="tour-close">Kapat</button></div>
@@ -101,7 +87,7 @@
     </article>
 
    <section class="panel phases-panel" aria-labelledby="phase-heading">
-    <div class="panel-head"><h2 id="phase-heading">Atımın evreleri</h2><span class="mono" id="phase-current"></span></div><div class="phase-buttons" id="phase-buttons"></div><p id="phase-description"></p>
+    <div class="panel-head"><h2 id="phase-heading">Atımın evreleri</h2><div class="tour-bar"><button type="button" id="tour-open" aria-expanded="false" aria-controls="tour">Atımı adım adım izle</button></div></div><div class="phase-buttons" id="phase-buttons"></div><div class="phase-words"><strong id="phase-current"></strong><p id="phase-description"></p></div>
    </section>
     <article class="panel guide" aria-labelledby="guide-heading">
      <div class="panel-head"><h2 id="guide-heading">Ritmi oku</h2><span class="mono guide-code" id="guide-code">NSR</span></div>
@@ -111,16 +97,30 @@
        <div><dt>PR</dt><dd id="metric-pr">160 <small>ms</small></dd></div><div><dt>QRS</dt><dd id="metric-qrs">90 <small>ms</small></dd></div>
        <div><dt>R–R</dt><dd id="metric-rr">Düzenli</dd></div>
       </dl>
-      <div class="guide-note" id="guide-note"><span class="line"></span><p>Uyarı sinüs düğümünde başlar. AV düğümündeki gecikme, ventriküller uyarılmadan önce atriyumların kasılmasına zaman tanır.</p></div>
+      <div class="intervals"><h3>Son R–R aralıkları</h3><div id="rr-history"></div></div><div class="guide-note" id="guide-note"><span class="line"></span><p>Uyarı sinüs düğümünde başlar. AV düğümündeki gecikme, ventriküller uyarılmadan önce atriyumların kasılmasına zaman tanır.</p></div>
      </div>
      <a class="guide-link" id="lesson-source" target="_blank" rel="noopener" href="https://litfl.com/normal-sinus-rhythm-ecg-library/">Ritim kaynağı <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </article>
    <a class="section-jump" id="atlas-jump" href="#derivasyonlar">Derivasyon atlasında incele <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
   </section>
 
+  <section class="sidebar" aria-label="Ritim kütüphanesi" id="library">
+  <div class="side-title"><span class="side-rule"></span><h2>Ritim kütüphanesi</h2></div>
+  
+  <div class="rhythm-group"><h3>Sinüs ritimleri</h3><div>
+    <button class="rhythm-link" data-rhythm="sinus" aria-pressed="true"><span>Normal sinüs ritmi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="brady" aria-pressed="false"><span>Sinüs bradikardisi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="tachy" aria-pressed="false"><span>Sinüs taşikardisi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div></div><div class="rhythm-group"><h3>Atriyal ritimler</h3><div>
+    <button class="rhythm-link" data-rhythm="af" aria-pressed="false"><span>Atriyal fibrilasyon</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="flutter" aria-pressed="false"><span>Atriyal flutter (2:1)</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div></div><div class="rhythm-group"><h3>İletim ve ventrikül</h3><div>
+    <button class="rhythm-link" data-rhythm="pvc" aria-pressed="false"><span>Ventriküler erken vuru</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="mobitz" aria-pressed="false"><span>Mobitz I (Wenckebach)</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="vt" aria-pressed="false"><span>Monomorfik ventriküler taşikardi</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div></div>
+  <div class="side-bottom"><a href="#pratik">Ritim alıştırmaları <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+ </section>
   <section id="derivasyonlar" class="view secondary" hidden>
    <div class="hero"><div><h1>Derivasyon atlası</h1><p>Her derivasyon kalbin elektriksel aktivitesini farklı bir yönden gösterir. Derivasyonları seçerek aynı atımın EKG’de nasıl değiştiğini incele.</p></div></div>
-   <div class="lead-groups" id="atlas-buttons"></div>
+   <div class="atlas-switch"><label>Ritim<select id="atlas-rhythm">
+    <optgroup label="Sinüs ritimleri"><option value="sinus">Normal sinüs ritmi</option><option value="brady">Sinüs bradikardisi</option><option value="tachy">Sinüs taşikardisi</option></optgroup><optgroup label="Atriyal ritimler"><option value="af">Atriyal fibrilasyon</option><option value="flutter">Atriyal flutter (2:1)</option></optgroup><optgroup label="İletim ve ventrikül"><option value="pvc">Ventriküler erken vuru</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Monomorfik ventriküler taşikardi</option></optgroup>
+  </select></label><a href="#simulator">Şeride dön ↗</a></div><div class="lead-groups" id="atlas-buttons"></div>
    <div class="atlas-layout">
     <article class="panel" id="atlas-detail"></article>
     <article class="panel atlas-vector"><div class="panel-head"><h2 id="plane-name"></h2></div><div id="vector" class="vector-area"></div></article>
@@ -133,11 +133,12 @@
    <div class="hero"><div><h1>Ritim alıştırmaları</h1><p>Önce ritmin düzenine, sonra P dalgası ile QRS arasındaki ilişkiye bak. Yanıtını verdikten sonra örneği kalp modelinde inceleyebilirsin.</p></div></div>
    <section class="panel quiz"><div class="panel-head"><h2 id="quiz-title">Bu şerit hangi ritmi gösteriyor?</h2><span class="mono" id="quiz-count"></span></div>
    <div class="paper" id="quiz-paper"><div class="chart quiz-chart"><canvas aria-hidden="true"></canvas><span class="chart-lead mono">II</span></div></div>
-   <div class="quiz-body"><div id="quiz-options" class="quiz-options"></div><div id="quiz-feedback" aria-live="polite"></div><div class="quiz-actions"><button class="outline" id="quiz-review" hidden>Simülatörde incele <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button><button id="quiz-next" class="solid" hidden>Sonraki şerit <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+   <div class="quiz-body"><div id="quiz-track"></div><div class="quiz-aids"><button id="quiz-hint" aria-expanded="false" aria-controls="clue">İpucu</button><p id="clue" hidden></p></div><div id="quiz-options" class="quiz-options"></div><div id="quiz-feedback" aria-live="polite"></div><div class="quiz-actions"><button class="outline" id="quiz-review" hidden>Simülatörde incele <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button><button id="quiz-next" class="solid" hidden>Sonraki şerit <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
    </section>
   </section>
 
   <section id="ogren" class="view secondary" hidden></section>
+  <section id="editor" class="view secondary" hidden></section>
   <section id="vakalar" class="view secondary" hidden></section>
 
   <section id="kaynaklar" class="view secondary" hidden>
@@ -147,7 +148,7 @@
     <a href="https://litfl.com/ecg-rhythm-evaluation/" target="_blank" rel="noopener"><span><strong>LITFL · ECG Rhythm Evaluation</strong><small>Ritmi sistematik okuma ve örnek kayıtlar</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <a href="https://litfl.com/ecg-lead-positioning/" target="_blank" rel="noopener"><span><strong>LITFL · ECG Lead Positioning</strong><small>Ekstremite ve prekordiyal elektrot yerleşimleri</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <a href="https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/overview-of-cardiovascular-tests-and-procedures" target="_blank" rel="noopener"><span><strong>Merck Manual · Electrocardiography</strong><small>12 derivasyon, dalgalar ve aralıklar</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-    <a href="/models/ATLAS.md"><span><strong>Kalbin 3B modeli</strong><small>EKG Atölyesi · Yapım notları</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a href="/models/ATLAS.md"><span><strong>Kalbin 3B modeli</strong><small>EKG Stüdyosu · Yapım notları</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
    </div>
    <div class="method">
     <h2>Sinyal ve animasyon nasıl üretiliyor?</h2>
@@ -157,5 +158,8 @@
   </section>
  </main>
 </div>
-<footer class="footer"><div class="frame footer-row"><a href="#simulator"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M1 13h3q1-4 2 0h2l1 3 2-13 2.2 18 1.9-8H17q2-6 4 0h2"/></svg> EKG Atölyesi</a><span>Eğitim amaçlıdır. EKG örnekleri sentetiktir; klinik tanıda kullanılmaz.</span><a href="#kaynaklar">Kaynaklar <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div></footer>
+<footer class="footer"><div class="frame footer-row"><nav class="author-links" aria-label="Yazarın bağlantıları">
+      <a href="https://etherman.org/tr/" target="_blank" rel="noopener">Etherman</a>
+      <a href="https://x.com/Berkayd48" target="_blank" rel="noopener" aria-label="X · @Berkayd48">X</a>
+    </nav><a href="#simulator"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M1 13h3q1-4 2 0h2l1 3 2-13 2.2 18 1.9-8H17q2-6 4 0h2"/></svg> EKG Stüdyosu</a><span>Eğitim amaçlıdır. EKG örnekleri sentetiktir; klinik tanıda kullanılmaz.</span><a href="#kaynaklar">Kaynaklar <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div></footer>
 </body></html>

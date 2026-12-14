@@ -1,3 +1,4 @@
+import {phrase, paperLesson} from './reading.js';
 import { translate } from './i18n.js';
 import { Chart } from './chart.js';
 import { cases, createCase } from './cases.js';
@@ -65,6 +66,7 @@ function installBasics(api) {
     <section><h2>${text('Elektrik ve kasılma','Electricity and contraction')}</h2><p>${text('P atriyal depolarizasyonu, QRS ventriküler depolarizasyonu, T ventriküler repolarizasyonu gösterir. Kalbin pompalama hareketi elektriksel aktivasyonu izler. 3B modelde iki olayı aynı imleç üzerinden karşılaştırabilirsin.','P represents atrial depolarization, QRS ventricular depolarization and T ventricular repolarization. Pumping motion follows electrical activation. The 3D model lets you compare both using the same time cursor.')}</p></section>
    </div>
    <a class="section-jump" href="#derivasyonlar">${text('12 derivasyon atlasına geç','Go to the 12-lead atlas')} ${icon('arrow')}</a>`;
+  paperLesson();
   let selected = null;
   const placed = new Set();
   function show() {
@@ -148,7 +150,26 @@ function installCases(api) {
      <div id="studio-saved" class="studio-saved"></div>
     </section>
     <p class="section-note"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881/" target="_blank" rel="noopener">ACC · ${text('Acilde akut göğüs ağrısı değerlendirmesi','Acute chest pain evaluation in the ED')} ${icon('external',13)}</a> · <a href="https://litfl.com/hyperkalaemia-ecg-library/" target="_blank" rel="noopener">LITFL · ${text('Hiperkalemi','Hyperkalemia')} ${icon('external',13)}</a></p>`;
+  const studio=$('.studio'),editor=$('#editor');
+  editor.innerHTML=intro('',phrase('Vaka editörü','Case editor','Editor de casos'),phrase('Bir ritim seç. Hızı veya dalga biçimini değiştirirken kaydı izle.','Choose a rhythm. Watch the trace as you adjust rate or waveform.','Elige un ritmo y observa el trazado al cambiar la frecuencia o la forma de onda.'));
+  editor.append(studio);
+  const editLink=document.createElement('a');
+  editLink.href='#editor';editLink.className='section-jump';editLink.textContent=phrase('Kendi vakanı oluştur','Create a case','Crear un caso')+' ↗';
+  target.append(editLink);
+  studio.querySelector('h2').textContent=phrase('Kayıt ayarları','Recording settings','Ajustes del registro');
+  studio.querySelector('p').remove();
+  const preview=document.createElement('div');preview.className='editor-preview';
+  const caption=document.createElement('h2');caption.textContent=phrase('Önizleme','Preview','Vista previa');
+  preview.append(caption,studio.querySelector('.paper'),studio.querySelector('.case-actions'),studio.querySelector('.studio-saved'));
+  studio.append(preview);
+  const resetButton=document.createElement('button');resetButton.type='button';resetButton.id='reset-studio';
+  resetButton.textContent=phrase('Sıfırla','Reset','Restablecer');
+  resetButton.onclick=()=>{form.reset();setRate(true);updateStudio();$('#studio-status').textContent=''};
+  studio.querySelector('.panel-head').append(resetButton);
   const selector = $('#case-select'), slider = $('#case-time');
+  $('#case-results').setAttribute('aria-live','polite');
+  $('#vakalar .hero h1').textContent=phrase('Acil vakalar','Emergency cases','Casos de urgencias');
+  $('#vakalar .hero p').textContent=phrase('Önce şeridi yorumla. Sonuçlar geldikçe ilk yorumunu gözden geçir.','Read the strip first. Revisit your interpretation as results arrive.','Lee la tira y revisa tu interpretación a medida que lleguen los resultados.');
   const caseChart = new Chart($('#case-preview'));
   const studioChart = new Chart($('#studio-preview'));
   const caseLead = $('#case-lead');
@@ -167,7 +188,7 @@ function installCases(api) {
   $('#case-full').addEventListener('toggle',populateCase);
   function populateCase() {
     const c = activeCase();
-    $('#case-title').textContent = presentations[selector.value];
+    $('#case-title').textContent = phrase('Öykü','History','Historia');
     $('#case-history').textContent = c.history[lang];
     $('#case-explain').innerHTML = `<h3>${c.name[lang]}</h3><strong>${c.clue[lang]}</strong><p>${c.explain[lang]}</p>`;
     const signal=caseSignals[selector.value], vitals=observations[selector.value];
@@ -180,6 +201,7 @@ function installCases(api) {
     const minute = Number(slider.value);
     $('#case-clock').textContent = minute + (lang==='tr' ? ' dk' : ' min');
     $('#case-results').innerHTML = c.labs.map(lab => `<li><span class="mono">${lab.at} ${lang==='tr'?'dk':'min'}</span><strong>${lab.label}</strong><span>${minute >= lab.at ? lab.value || text(lab.tr,lab.en) : text('Bekleniyor','Pending')}</span></li>`).join('');
+    [...$('#case-results').children].forEach((row,i)=>row.classList.toggle('arrived',minute>=c.labs[i].at));
     $('#next-lab').disabled = !c.labs.some(lab=>lab.at>minute);
   }
   function showExplanation(value) {

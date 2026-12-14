@@ -85,6 +85,7 @@ if(server) await new Promise(r=>setTimeout(r,500));
   assert.match(await page.locator('#case-results').textContent(),/91 ng\/L/);
   await page.locator('#case-reveal').click();
   assert.match(await page.locator('#case-explain').textContent(),/V2–V4/);
+  await page.locator('.topnav [data-view=editor]').click();
   await page.locator('[name=caseName]').fill('Özel vaka testi');
   await page.locator('[name=territory]').selectOption('inferior');
   await page.locator('[name=elevation]').fill('0.25');

@@ -20,7 +20,7 @@ try{
   assert.equal(await p.locator('#lead-select').inputValue(),'V4');assert.ok(await p.locator('#comparison').isVisible());
   if(locale==='fr-FR'||locale==='es-MX'){await p.close();continue;}
   const copy=[],findings=[];
-  for(const view of ['simulator','ogren','derivasyonlar','pratik','vakalar','kaynaklar']){
+  for(const view of ['simulator','ogren','derivasyonlar','pratik','vakalar','editor','kaynaklar']){
    await p.evaluate(v=>location.hash=v,view);await p.locator('#'+view).waitFor({state:'visible'});
    copy.push(await p.locator('#'+view).innerText());
    if(view==='simulator')for(const r of ['sinus','brady','tachy','af','flutter','pvc','mobitz','vt']){
@@ -43,7 +43,7 @@ try{
   }
   await writeFile('reports/'+code+'.txt',copy.join('\n\n'));
   await writeFile('reports/'+code+'-axe.json',JSON.stringify(findings,null,2));
-  console.log(code,'PASS six views, eight rhythm texts, five widths; axe findings:',JSON.stringify(findings.map(x=>({view:x.view,results:x.result.map(y=>[y.id,y.count])}))));
+  console.log(code,'PASS seven views, eight rhythm texts, five widths; axe findings:',JSON.stringify(findings.map(x=>({view:x.view,results:x.result.map(y=>[y.id,y.count])}))));
   assert.deepEqual(errors,[]);assert.deepEqual(findings,[],code+' accessibility');await p.close();
  }
 }finally{await b.close();if(server)server.kill();}

@@ -1,3 +1,4 @@
+import {intervals, phaseStrip, readingHint, phrase} from './reading.js';
 import {stopsFor} from './study.js';
 import { languagePath, translate } from './i18n.js';
 import { Chart } from './chart.js';
@@ -18,11 +19,12 @@ const startRhythm = Object.hasOwn(rhythms, query.get('ritim')) ? query.get('riti
 const startLead = leads.includes(query.get('lead')) ? query.get('lead') : 'II';
 const charts = new Map();
 const atlasCharts = new Map();
+let atlasPreview;
 const single = new Chart($('#single-chart'), startLead);
 const reference = new Chart($('#reference-chart'), startLead);
 const practice = new Chart($('.quiz-chart'));
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const viewNames = ['simulator','ogren','derivasyonlar','pratik','vakalar','kaynaklar'];
+const viewNames = ['simulator','ogren','derivasyonlar','pratik','vakalar','editor','kaynaklar'];
 const pageLength = 6;
 // Rhythms are plotted from their actual synthetic strips, including dropped beats.
 for(const button of document.querySelectorAll('[data-rhythm]')){
@@ -95,6 +97,7 @@ function updateInterval(){
     const beats=repeatEvents(scenario(),'ventricular',time-4,time+2);
     const n=beats.findLastIndex(b=>b.t<=time);
     latestBeat=beats[n]?.t??time;rrEnd=beats[n+1]?.t??time+.15;
+    intervals(scenario(),time);
     $('#rr-now').textContent=n>0?Math.round((latestBeat-beats[n-1].t)*1000)+' ms':'—';
   }
   $('#rr-now').classList.toggle('beat',playing&&time-latestBeat<.1);
@@ -142,6 +145,8 @@ function updateView() {
     else link.removeAttribute('aria-current');
   });
   if (view === 'derivasyonlar') updateAtlas();
+  const current=$('.topnav [aria-current]');
+  if(current) $('.topnav').scrollLeft=Math.max(0,current.offsetLeft-80);
   if (view === 'pratik' && !quizReady) updateQuiz();
   if (view !== 'simulator') { toggleFocus(false); leaveTour(); setPlaying(false); }
   else { loadModel(); redraw(); }
@@ -169,7 +174,7 @@ function setPlaying(play) {
 }
 function setLead(id) {
   if (!leads.includes(id)) return;
-  lead = id;
+  lead = id;phaseStrip(scenario(),lead);
   if (modelLead) { modelLead = id; model?.setLead(id); }
   $('#lead-select').value = id;
   redraw();
@@ -248,6 +253,8 @@ function updateLesson() {
   $('#metric-qrs').innerHTML = r.qrs + ' <small>ms</small>';
   $('#metric-rr').textContent = t(r.regular ? 'regular' : 'irregular');
   $('#mobile-rhythm').value = rhythmId;
+  $('#mobile-rhythm').setAttribute('aria-label',phrase('Ritmi değiştir','Change rhythm','Cambiar ritmo'));
+  $('.rhythm-chooser').classList.toggle('custom',!!custom);
   $$('.rhythm-link').forEach(button => { button.setAttribute('aria-pressed', String(!custom && button.dataset.rhythm === rhythmId)); });
   const buttons = $('#phase-buttons');
   buttons.replaceChildren();
@@ -259,6 +266,7 @@ function updateLesson() {
     button.addEventListener('click', () => { flowing=false;setPlaying(false);page=-1; seek(phaseTime(scenario(),phase)); });
     buttons.append(button);
   }
+  phaseStrip(r,lead);
   lastPhase = '';
 }
 function drawMoment() {
@@ -400,7 +408,9 @@ $('#level').addEventListener('input',e=>{
   audio.volume(Number(e.target.value)/100);
 });
 $('#timbre').addEventListener('change',e=>{audio.timbre=e.target.value;audio.reset();scheduleAudio()});
-$$('.rhythm-link').forEach(button => button.addEventListener('click', () => useRhythm(button.dataset.rhythm)));
+$$('.rhythm-link').forEach(button => button.addEventListener('click', () => {
+  useRhythm(button.dataset.rhythm);window.scrollTo(0,0);$('#mobile-rhythm').focus({preventScroll:true});
+}));
 $('#mobile-rhythm').addEventListener('change', event => useRhythm(event.target.value));
 $$('[data-model-mode]').forEach(button => button.addEventListener('click', () => {
   modelMode = button.dataset.modelMode;
@@ -521,6 +531,8 @@ function vectorDiagram(plane, selected) {
   return `<svg viewBox="0 0 300 221" role="img" aria-label="${t(plane)} · ${selected}"><defs><marker id="tip-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#852c37"/></marker></defs><path d="M34 105H266 M150 17V193" stroke="#e6dedc"/><ellipse cx="150" cy="105" rx="85" ry="75" fill="none" stroke="#d7c9c6" stroke-dasharray="3 4"/><text x="25" y="212" fill="#676162">${opp}</text>${lines}<circle cx="150" cy="105" r="3" fill="#852c37"/></svg>`;
 }
 function updateAtlas() {
+  $('#atlas-rhythm').value=rhythmId;
+  $('#atlas-rhythm').onchange=e=>{useRhythm(e.target.value);updateAtlas()};
   const wrap = $('#atlas-buttons');
   wrap.replaceChildren();
   for (const plane of ['frontal','horizontal']) {
@@ -539,6 +551,12 @@ function updateAtlas() {
   }
   const [plane, angle, place, tip] = leadInfo[lead];
   $('#atlas-detail').innerHTML = `<div class="panel-head"><h2>${t('lead')} ${lead}</h2><span class="mono">${t(plane)}</span></div><dl class="atlas-detail-body"><div><dt>${t('view')}</dt><dd>${angle[lang]}</dd></div><div><dt>${t('where')}</dt><dd>${place[lang]}</dd></div><div><dt>${t('tip')}</dt><dd>${tip[lang]}</dd></div></dl><button type="button" class="outline atlas-vector-button" id="show-vector">${t('atlasModel')} ${icon('arrow',15)}</button>`;
+  const example=document.createElement('div');
+  example.className='chart lead-example';
+  example.innerHTML='<canvas aria-hidden="true"></canvas><span class="chart-lead mono"></span>';
+  $('#atlas-detail .panel-head').after(example);
+  atlasPreview?.sizeObserver.disconnect();
+  atlasPreview=new Chart(example,lead);atlasPreview.set(scenario(),lead,0,2.5);
   $('#plane-name').textContent = t(plane);
   $('#vector').innerHTML = vectorDiagram(plane,lead);
   $('#show-vector').addEventListener('click', () => {
@@ -550,6 +568,7 @@ function updateAtlas() {
   }
 }
 
+const results=[];
 const quizItems = Object.keys(rhythms);
 let quizSet = [], quizIndex = 0, quizScore = 0, quizReady = false, quizAnswer = null, quizDone = false;
 const shuffled = items => {
@@ -561,6 +580,21 @@ function updateQuiz() {
   if (!quizSet.length) quizSet = shuffled(quizItems);
   quizReady = true;
   quizAnswer = quizSet[quizIndex];
+  $('#quiz-track').replaceChildren();
+  quizSet.forEach((id,i)=>{
+    const step=document.createElement('span');
+    step.className=results[i]??(i===quizIndex?'active':'');
+    step.textContent=results[i]==='right'?'✓':results[i]==='missed'?'×':String(i+1);
+    $('#quiz-track').append(step);
+  });
+  $('.quiz-aids').hidden=quizDone;
+  $('#clue').hidden=true;
+  $('#quiz-hint').setAttribute('aria-expanded','false');
+  $('#quiz-hint').onclick=()=>{
+    $('#clue').textContent=readingHint(quizAnswer);
+    $('#clue').hidden=!$('#clue').hidden;
+    $('#quiz-hint').setAttribute('aria-expanded',String(!$('#clue').hidden));
+  };
   const feedback = $('#quiz-feedback');
   feedback.replaceChildren();
   $('#quiz-paper').hidden = quizDone;
@@ -570,7 +604,18 @@ function updateQuiz() {
   $('#quiz-review').hidden = true;
   $('#quiz-next').hidden = !quizDone;
   $('#quiz-next').innerHTML = `${t(quizDone ? 'restartQuiz' : 'next')} ${icon('arrow',15)}`;
-  if (quizDone) { feedback.textContent = t('result') + ' ' + quizScore + ' / ' + quizSet.length; return; }
+  if (quizDone) {
+    feedback.textContent = t('result') + ' ' + quizScore + ' / ' + quizSet.length;
+    const corrections=document.createElement('div');corrections.className='corrections';
+    quizSet.forEach((id,i)=>{
+      if(results[i]!=='missed')return;
+      const link=document.createElement('button');
+      link.textContent=lessons[id].name[lang]+' · '+phrase('Adım adım izle','Review beat','Repasar el latido')+' ↗';
+      link.onclick=()=>{useRhythm(id);location.hash='simulator';beginTour()};
+      corrections.append(link);
+    });
+    feedback.append(corrections);return;
+  }
   practice.set(rhythms[quizAnswer],'II');
   const options = shuffled([quizAnswer,...shuffled(quizItems.filter(id=>id!==quizAnswer)).slice(0,3)]);
   for (const id of options) {
@@ -579,6 +624,9 @@ function updateQuiz() {
     option.textContent = lessons[id].name[lang];
     option.addEventListener('click', () => {
       if (id === quizAnswer) quizScore++;
+      results[quizIndex]=id===quizAnswer?'right':'missed';
+      const step=$('#quiz-track').children[quizIndex];step.className=results[quizIndex];step.textContent=id===quizAnswer?'✓':'×';
+      $('.quiz-aids').hidden=true;
       $$('#quiz-options button').forEach(b => {
         b.disabled = true;
         if (b.dataset.answer === quizAnswer) b.classList.add('correct');
@@ -593,7 +641,7 @@ function updateQuiz() {
 }
 $('#quiz-review').addEventListener('click', () => { useRhythm(quizAnswer); location.hash = 'simulator'; });
 $('#quiz-next').addEventListener('click', () => {
-  if (quizDone) { quizSet = []; quizIndex = 0; quizScore = 0; quizDone = false; }
+  if (quizDone) { results.length=0;quizSet = []; quizIndex = 0; quizScore = 0; quizDone = false; }
   else { quizIndex++; quizDone = quizIndex >= quizSet.length; }
   updateQuiz();
 });
@@ -650,7 +698,11 @@ function beginTour(){
   $('#single-chart').classList.add('partial');
   showStop(0,false);
 }
-tourOpen.addEventListener('click',()=>steps.length?leaveTour():beginTour());
+tourOpen.addEventListener('click',()=>{
+ if(steps.length)return leaveTour();
+ beginTour();
+ $('#paper').scrollIntoView({block:'start'});tourNext.focus({preventScroll:true});
+});
 tourPrev.addEventListener('click',()=>showStop(Math.max(0,stop-1),false));
 tourNext.addEventListener('click',()=>{
   if(flight){showStop(stop,false);return}
