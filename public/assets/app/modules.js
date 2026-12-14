@@ -35,7 +35,7 @@ function escape(v) { const span = document.createElement('span'); span.textConte
 function installBasics(api) {
   const target = $('#ogren');
   target.innerHTML = intro(text('EKG temelleri','ECG foundations'),text('EKG nasıl çekilir?','How is an ECG recorded?'),
-    text('Elektrokardiyogram kalbin elektriksel aktivitesini vücut yüzeyinden kaydeder. Elektrotları yerleştirerek hangi derivasyonun hangi yönden baktığını keşfet.','An electrocardiogram records the heart’s electrical activity at the body surface. Place electrodes to discover the viewing direction of each lead.')) + `
+    text('EKG, kalbin elektriksel aktivitesini vücut yüzeyinden kaydeder. Şemada elektrotları seçerek derivasyonlarla ilişkilerini incele.','An ECG records the heart’s electrical activity at the body surface. Select electrodes on the diagram to see how they relate to the leads.')) + `
    <div class="placement-grid">
     <article class="panel"><div class="panel-head"><h2>${text('Elektrot yerleşimi','Electrode placement')}</h2><span class="mono" id="placement-count">0 / 10</span></div>
      <div class="segment views">
@@ -46,7 +46,7 @@ function installBasics(api) {
        <div class="torso-direction mono"><span>${text('Hastanın sağı','Patient right')}</span><span>${text('Hastanın solu','Patient left')}</span></div>
        ${plate(!i,text('Hastanın sağı ekranın solundadır','Patient’s right is on the left of the screen'))}
      </div>`).join('')}
-     <p class="section-note">${phrase('Önden şematik görünüm. V6 göğsün yan yüzünde, sol midaksiller hattadır.','Front schematic. V6 sits on the side of the chest on the left midaxillary line.','Vista frontal esquemática. V6 se sitúa en el costado, en la línea axilar media izquierda.')}</p>
+     <p class="section-note">${phrase('Önden görünüm. V6, göğsün sol yanındaki orta aksiller hat üzerindedir.','Front schematic. V6 sits on the side of the chest on the left midaxillary line.','Vista frontal esquemática. V6 se sitúa en el costado, en la línea axilar media izquierda.')}</p>
     </article>
     <article class="panel placement-text">
      <div class="panel-head"><h2>${text('10 elektrot, 12 derivasyon','10 electrodes, 12 leads')}</h2><button type="button" class="square" id="electrode-reset" aria-label="${text('Elektrotları kaldır','Remove all electrodes')}">${icon('reset',16)}</button></div>
@@ -58,9 +58,9 @@ function installBasics(api) {
     </article>
    </div>
    <div class="basics-notes">
-    <section><h2>${text('Kayıt öncesi','Before acquisition')}</h2><p>${text('Hastaya işlemi anlat ve rahat bir pozisyonda dinlenmesini sağla. Cildi hazırla, kablo ve elektrot etiketlerini doğrula. Göğüs noktalarını sayarak bul. Açı ve yerleşim değişirse iz de değişebilir.','Explain the recording and allow the person to rest comfortably. Prepare the skin and verify cable and electrode labels. Locate chest landmarks by counting the interspaces. Changing the placement can change the tracing.')}</p></section>
-    <section><h2>${text('Kâğıdı okumak','Reading the strip')}</h2><p>${text('Standart hızda bir küçük kare 40 ms, bir büyük kare 200 ms’dir. 10 mm/mV kazançta dikey 10 mm, 1 mV’a karşılık gelir. Önce hız ve düzeni, sonra P–QRS ilişkisini incele.','At standard paper speed, a small square represents 40 ms and a large square 200 ms. At 10 mm/mV, 10 vertical millimetres represent 1 mV. Start with rate and regularity, then inspect the P-to-QRS relationship.')}</p></section>
-    <section><h2>${text('Elektrik ve kasılma','Electricity and contraction')}</h2><p>${text('P atriyal depolarizasyonu, QRS ventriküler depolarizasyonu, T ventriküler repolarizasyonu gösterir. Kalbin pompalama hareketi elektriksel aktivasyonu izler. 3B modelde iki olayı aynı imleç üzerinden karşılaştırabilirsin.','P represents atrial depolarization, QRS ventricular depolarization and T ventricular repolarization. Pumping motion follows electrical activation. The 3D model lets you compare both using the same time cursor.')}</p></section>
+    <section><h2>${text('Kayıt öncesi','Before acquisition')}</h2><p>${text('Hastaya işlemi anlat ve rahat bir pozisyonda dinlenmesini sağla. Cildi hazırla, kablo ve elektrot etiketlerini doğrula. Göğüs elektrotlarının yerini kaburgalar arasındaki boşlukları sayarak belirle. Elektrotların yeri değişirse EKG kaydı da değişebilir.','Explain the recording and allow the person to rest comfortably. Prepare the skin and verify cable and electrode labels. Locate chest landmarks by counting the interspaces. Changing the placement can change the tracing.')}</p></section>
+    <section><h2>${text('EKG kâğıdı','Reading the strip')}</h2><p>${text('Standart hızda bir küçük kare 40 ms, bir büyük kare 200 ms’dir. 10 mm/mV kazançta dikey 10 mm, 1 mV’a karşılık gelir. Önce hız ve düzeni, sonra P–QRS ilişkisini incele.','At standard paper speed, a small square represents 40 ms and a large square 200 ms. At 10 mm/mV, 10 vertical millimetres represent 1 mV. Start with rate and regularity, then inspect the P-to-QRS relationship.')}</p></section>
+    <section><h2>${text('Elektrik ve kasılma','Electricity and contraction')}</h2><p>${text('P atriyal depolarizasyonu, QRS ventriküler depolarizasyonu, T ventriküler repolarizasyonu gösterir. Kalbin kasılmaları elektriksel uyarıyı izler. Zaman çubuğuyla EKG ve 3B kalp modelini birlikte inceleyebilirsin.','P represents atrial depolarization, QRS ventricular depolarization and T ventricular repolarization. Contraction follows electrical activation. Use the timeline to inspect the ECG and 3D model together.')}</p></section>
    </div>
    <a class="section-jump" href="#derivasyonlar">${text('12 derivasyon atlasına geç','Go to the 12-lead atlas')} ${icon('arrow')}</a>`;
   paperLesson();
@@ -124,7 +124,7 @@ function installCases(api) {
       <label class="strip-caption" for="case-lead"><span>${text('İncelenen derivasyon','Lead under review')}</span><select id="case-lead" class="select-plain">${leads.map(id=>`<option>${id}</option>`).join('')}</select></label>
       <div class="paper"><div id="case-preview" class="chart"><canvas aria-hidden="true"></canvas><span class="chart-lead mono"></span></div></div>
       <details id="case-full"><summary>${text('12 derivasyonlu kaydı incele','Inspect the 12-lead recording')}</summary><div id="case-matrix" class="multi-chart"></div></details>
-      <div class="case-actions"><button type="button" id="case-open" class="solid">${text('3B kalpte aç','Open on the 3D heart')} ${icon('arrow',15)}</button><button type="button" id="case-reveal" class="outline" aria-expanded="false">${text('Bulguları aç','Reveal findings')}</button></div>
+      <div class="case-actions"><button type="button" id="case-open" class="solid">${text('Simülatörde aç','Open in simulator')} ${icon('arrow',15)}</button><button type="button" id="case-reveal" class="outline" aria-expanded="false">${text('Bulguları aç','Reveal findings')}</button></div>
       <div class="case-history" id="case-explain" hidden></div>
      </section>
      <section class="panel">
@@ -136,7 +136,7 @@ function installCases(api) {
     </div>
     <section class="panel studio">
      <div class="panel-head"><h2>${text('Kendi patolojini oluştur','Build a pathology scenario')}</h2></div>
-     <p>${text('Ritim, hız ve dalga biçimini değiştir. Sentetik örneği önizle, kendi adınla kaydet veya 3B kalpte aç.','Change the rhythm, rate and waveform. Preview the synthetic example, save it under your own name or open it on the 3D heart.')}</p>
+     <p>${text('Ritim, hız ve dalga biçimini değiştir. Sentetik örneği önizle, kendi adınla kaydet veya simülatörde aç.','Change the rhythm, rate and waveform. Preview the synthetic example, save it under your own name or open it on the 3D heart.')}</p>
      <p class="section-note">${lang==='es'?'Usa solo datos ficticios. No introduzcas información de pacientes. Los casos se guardan en este navegador.':text('Yalnızca kurgusal veriler kullan. Gerçek hasta bilgisi girme. Vakalar bu tarayıcıda saklanır.','Use fictional data only. Do not enter patient information. Cases are stored in this browser.')}</p><form id="studio-form" class="studio-fields">
       <label>${text('Vaka adı','Case name')}<input name="caseName" type="text" maxlength="70" placeholder="${text('Ör. İnferior ST örneği','e.g. Inferior ST example')}"></label>
       <label>${text('Temel ritim','Base rhythm')}<select name="base">${Object.entries(lessons).map(([id,l])=>`<option value="${id}">${l.name[lang]}</option>`).join('')}</select></label>
@@ -148,12 +148,12 @@ function installCases(api) {
       <label>${text('Tahlil notu (isteğe bağlı)','Lab note (optional)')}<input name="lab" type="text" maxlength="120" placeholder="${text('Ör. K⁺ 6,1 mmol/L','e.g. K⁺ 6.1 mmol/L')}"></label>
      </form>
      <div class="paper"><div id="studio-preview" class="chart"><canvas aria-hidden="true"></canvas><span class="chart-lead mono"></span></div></div>
-     <div class="case-actions"><button type="button" class="solid" id="studio-open">${text('3B kalpte aç','Open on the 3D heart')} ${icon('arrow',15)}</button><button type="button" class="outline" id="studio-save">${text('Vakayı kaydet','Save case')}</button><output id="studio-status" class="mono" aria-live="polite"></output></div>
+     <div class="case-actions"><button type="button" class="solid" id="studio-open">${text('Simülatörde aç','Open in simulator')} ${icon('arrow',15)}</button><button type="button" class="outline" id="studio-save">${text('Vakayı kaydet','Save case')}</button><output id="studio-status" class="mono" aria-live="polite"></output></div>
      <div id="studio-saved" class="studio-saved"></div>
     </section>
     <p class="section-note"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881/" target="_blank" rel="noopener">ACC · ${text('Acilde akut göğüs ağrısı değerlendirmesi','Acute chest pain evaluation in the ED')} ${icon('external',13)}</a> · <a href="https://litfl.com/hyperkalaemia-ecg-library/" target="_blank" rel="noopener">LITFL · ${text('Hiperkalemi','Hyperkalemia')} ${icon('external',13)}</a></p>`;
   const studio=$('.studio'),editor=$('#editor');
-  editor.innerHTML=intro('',phrase('Vaka editörü','Case editor','Editor de casos'),phrase('Bir ritim seç. Hızı veya dalga biçimini değiştirirken kaydı izle.','Choose a rhythm. Watch the trace as you adjust rate or waveform.','Elige un ritmo y observa el trazado al cambiar la frecuencia o la forma de onda.'));
+  editor.innerHTML=intro('',phrase('Vaka editörü','Case editor','Editor de casos'),phrase('Ritmi, hızı ve dalga biçimini ayarlayarak EKG kaydını incele.','Choose a rhythm. Watch the trace as you adjust rate or waveform.','Elige un ritmo y observa el trazado al cambiar la frecuencia o la forma de onda.'));
   editor.append(studio);
   const editLink=document.createElement('a');
   editLink.href='#editor';editLink.className='section-jump';editLink.textContent=phrase('Kendi vakanı oluştur','Create a case','Crear un caso')+' ↗';
@@ -171,7 +171,7 @@ function installCases(api) {
   const selector = $('#case-select'), slider = $('#case-time');
   $('#case-results').setAttribute('aria-live','polite');
   $('#vakalar .hero h1').textContent=phrase('Acil vakalar','Emergency cases','Casos de urgencias');
-  $('#vakalar .hero p').textContent=phrase('Kurgusal bir vaka seç. Önce şeridi yorumla, ardından sonuçları sırayla aç.','Choose a fictional case. Read the strip first, then review each result as it arrives.','Elige un caso ficticio. Lee la tira y revisa tu interpretación a medida que lleguen los resultados.');
+  $('#vakalar .hero p').textContent=phrase('Kurgusal bir vaka seç. Önce EKG’yi yorumla, sonra tahlil sonuçlarını sırayla aç.','Choose a fictional case. Read the strip first, then review each result as it arrives.','Elige un caso ficticio. Lee la tira y revisa tu interpretación a medida que lleguen los resultados.');
   const caseChart = new Chart($('#case-preview'));
   const studioChart = new Chart($('#studio-preview'));
   const caseLead = $('#case-lead');
