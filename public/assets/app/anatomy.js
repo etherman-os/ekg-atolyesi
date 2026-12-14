@@ -53,11 +53,11 @@ export function buildAtlas(emit){
    }
   }
  }
- grid('ventricular-wall',144,102,wall,(t,a)=>.98-.24*dip(a-lad(t),.13)-.36*exp(-pow((t-.27)*12,2))+.044*sin(a*7-t*4));
+ grid('ventricular-wall',164,104,wall,(t,a)=>.98-.24*dip(a-lad(t),.13)-.36*exp(-pow((t-.27)*12,2))+.044*sin(a*7-t*4));
  function organ(id,rows,ruffle=0){
   grid(id,56,40,(t,a)=>{
    const [x,y,z,rx,rz,tilt]=profile(rows,t);
-   const r=1+.047*cos(3*a+4*t)+ruffle*(.07*sin(7*a+4*t)+.063*sin(17*t-3*a)+.045*cos(13*a-5*t));
+   const r=1+.047*cos(3*a+4*t)+ruffle*(.055*sin(6*a+4*t)+.052*sin(16*t-3*a)+.026*cos(11*a-5*t));
    return vec(x+rx*sin(a)*r,y+tilt*sin(a)+.02*cos(a)*sin(PI*t),z+rz*cos(a)*r);
   },(t,a)=>.87+.094*sin(3*a+4*t)+ruffle*.11*sin(17*t-3*a));
  }
@@ -125,8 +125,8 @@ export function buildAtlas(emit){
  vessel('superior-vena-cava',[[-.67,.311,-.083],[-.682,.679,-.031],[-.706,.94,-.033],[-.735,1.231,.004]],.195,.15);
  vessel('caval-return',[[-.721,.016,-.203],[-.743,-.298,-.347],[-.824,-.715,-.445]],.159,.136);
  vessel(pa,[[-.136,-.168,.34],[-.012,.196,.401],[.149,.503,.355],[.319,.774,.15],[.371,.808,-.017]],.223,.182,false);
- vessel(pa,[[.242,.677,.202],[.44,.806,.057],[.713,.835,-.063],[1.014,.858,-.117]],.154,.112);
- vessel(pa,[[.33,.789,.042],[.112,.815,-.181],[-.275,.826,-.277],[-.67,.825,-.317],[-1.049,.783,-.307]],.145,.101);
+ vessel(pa,[[.242,.677,.202],[.44,.806,.057],[.713,.867,-.063],[.979,.822,-.146]],.154,.112);
+ vessel(pa,[[.33,.789,.042],[.112,.815,-.181],[-.275,.826,-.277],[-.67,.796,-.317],[-1.028,.704,-.284]],.145,.101);
  for(const side of [-1,1]){
   for(const y of [.242,.502]){
    vessel('pulmonary-return',[[.085+.257*side,y-.084,-.534],[.087+.569*side,y,-.506],[.076+.932*side,y+.062,-.447]],.11,.087,true,20,20);
@@ -154,6 +154,10 @@ export function buildAtlas(emit){
    const arc=(t,f)=>lad(t)+side*((.61+.19*cos(3*i))*pow(f,1.18)+.03*sin(f*8+2*i)*f);
    branch(left,start,start+range,arc,.0175-i*.00145,.002,.008);
    const base=start+range*.48;
+   if(i<5){
+     const split=start+range*.7;
+     branch(left,split,split+.068,(t,f)=>arc(split,.7)+side*(.15*f+.013*sin(8*f)),.006,.001,.005);
+   }
    branch(left,base,base+.078,(t,f)=>arc(base,.48)+side*f*.094+.01*sin(f*7),.008,.0018,.007);
   }
  }
@@ -168,8 +172,13 @@ export function buildAtlas(emit){
   for(let i=1;i<6;i++){
    const u=i/6.3;
    const start=mix(root,.351,u)+.018*sin(tau*u);
-   const curve=(t,f)=>edge(t,u)-side*(f*.32+.042*sin(8*f));
+   const curve=(t,f)=>edge(t,u)-side*(f*(.37+.16*cos(i*2))+.036*sin((7+i)*f));
    branch(id,start,start+.225+.185*(i%2),curve,.017,.003,.006);
+   if(i%2===1){
+     const join=start+.23, theta=curve(join,.23/.41);
+     branch(id,join,join+.116,(t,f)=>theta-side*(.21*f+.019*sin(8*f)),.0075,.0015,.004);
+     branch('venous-network',start,start+.29,(t,f)=>curve(t,f*.77)+side*(.044+.018*sin(7*f)),.009,.002,.006);
+   }
    branch(id,start+.127,start+.21,(t,f)=>curve(t,.127/(.225+.185*(i%2)))+side*f*.23,.009,.001,.006);
   }
  }

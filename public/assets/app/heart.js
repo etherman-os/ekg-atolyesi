@@ -10,7 +10,7 @@ const ink={
  'left-ventricle':0xd4785a,'right-ventricle':0x845570,
  'ascending-aorta':0xce5044,'aortic-arch':0xce5044,
  'pulmonary-trunk':0x505e92,'superior-vena-cava':0x3c5989,
- 'left-coronary':0xffbc77,'right-coronary':0xfdb471,
+ 'left-coronary':0xf6ab68,'right-coronary':0xf2a668,
  'caval-return':0x455c8d,'pulmonary-return':0xbf5754,'venous-network':0x597ca0
 };
 const inside=id=>id?.endsWith('-ventricle');
@@ -22,6 +22,9 @@ const paths=[
  ['v',0,.32,AV,H,[0,-.43,.48]],
  ['v',.31,1,[0,-.43,.48],[.10,-.88,.64],[-.03,-1.01,.78],[-.48,-.77,.78],[-.65,-.46,.52]],
  ['v',.31,1,[0,-.43,.48],[.26,-.95,.48],[.64,-1.19,.52],[.87,-.83,.31],[.82,-.39,.21]],
+ ['v',.62,.97,[-.03,-1.01,.78],[-.19,-.89,.75],[-.29,-.66,.79]],
+ ['v',.68,1,[.64,-1.19,.52],[.57,-.87,.61],[.62,-.68,.66]],
+ ['v',.72,1,[.64,-1.19,.52],[.77,-.91,.56],[.91,-.78,.45]],
  ['e',0,1,[.83,-.98,.52],[.46,-1.05,.69],[.02,-.66,.76],[-.58,-.32,.42]],
  ['f',0,1,SA,[-.85,.28,.74],[-.67,-.19,.74],[-.33,-.16,.55],AV,[-.32,.43,.48],SA]
 ];
@@ -55,7 +58,8 @@ vec3 pulse(vec3 p) {
  float q=wall*beat*(1.-extra*.16*p.x)*(.94+.12*cos(p.y*3.14+p.x));
  vec2 axis=vec2(.50-.54*base,.37);
  vec2 d=p.xz-axis;
- float twist=(.148-.211*base)*q;
+ // Torsion varies continuously from apex to base.
+ float twist=(.17-.248*base)*q;
  mat2 r=mat2(cos(twist),sin(twist),-sin(twist),cos(twist));
  p.xz=axis+(r*d)*(1.-q*vec2(.135,.105));
  p.y+=q*(.092-.212*base);
@@ -100,8 +104,15 @@ function tissue(id,u){
    vec3 p=atlasPoint;
    float grain=noise3(p*19.);
    float wide=noise3(p*4.4);
-   float fibre=noise3(vec3(p.x*18.,(p.y+.40*p.x+.16*p.z+.075*wide)*146.,p.z*24.));
-   diffuseColor.rgb*=.61+.43*wide+.19*grain+.19*fibre;
+   float helix=.3*p.x+.12*p.z+.09*p.x*p.y+.055*sin(6.*p.x+2.4*p.z);
+   float fibre=noise3(vec3(p.x*17.,(p.y+helix+.062*wide)*132.,p.z*21.));
+   diffuseColor.rgb*=.50+.42*wide+.22*grain+.32*fibre;
+   if(activeMuscle>.5){
+     float fold=exp(-20.*length(vec2(p.x+.13,p.y-.15)));
+     float contact=1.-smoothstep(.16,.51,length(p-vec3(.24,.33,.46)));
+     diffuseColor.rgb*=1.-.3*fold-.4*contact;
+     diffuseColor.rgb+=vec3(.06,.021,.012)*smoothstep(.54,.81,grain)*smoothstep(-.9,.6,p.y);
+   }
    // A teaching cue on muscle, not a field solution or a map of voltage.
    if(guided>.5 && activeMuscle>.5){
      bool upper=tissue<1.5;
@@ -132,10 +143,10 @@ function pathway([kind,start,end,...coordinates]){
  const curve=new T.CatmullRomCurve3(coordinates.map(p=>v(...p)));
  const gold=kind==='a'||kind==='f';
  const group=new T.Group();
- const track=new T.Mesh(new T.TubeGeometry(curve,48,.008,6,false),new T.MeshBasicMaterial({color:gold?0xffdb90:0xb4f9ff,transparent:true,opacity:.49,depthTest:false,depthWrite:false}));
+ const track=new T.Mesh(new T.TubeGeometry(curve,48,start>=.6?.004:.008,6,false),new T.MeshBasicMaterial({color:gold?0xffdb90:0xb4f9ff,transparent:true,opacity:.49,depthTest:false,depthWrite:false}));
  track.renderOrder=8;group.add(track);
  const trail=Array.from({length:10},(_,i)=>{
-  const bead=marker(.047-i*.0038,i===0?0xffffff:gold?0xffc34e:0x59e3e8);
+  const bead=marker((.047-i*.0038)*(start>=.6?.58:1),i===0?0xffffff:gold?0xffc34e:0x59e3e8);
   bead.material.opacity=1-i*.084;group.add(bead);return bead;
  });
  function update(s){
@@ -188,10 +199,22 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
  new ResizeObserver(resize).observe(dom);resize();orbit.addEventListener('change',invalidate);
  function display(){
    electric.visible=mode==='electrical';
-   const focus=electric.visible?'':chosen;
+   const chamber=mode==='cavities';
+   const focus=mode==='anatomy'?chosen:'';
    tissueParts.forEach(m=>{
      m.visible=inside(m.name)?focus===m.name:!(inside(focus)&&(m.name==='ventricular-wall'||m.name==='venous-network'||m.name.includes('coronary')));
      m.material.color.set(ink[m.name]??0xaa5953);
+     const boundary=chamber&&!inside(m.name);
+     if(chamber){
+       m.visible=!m.name.includes('coronary')&&m.name!=='venous-network';
+       if(inside(m.name))m.material.color.set(m.name==='left-ventricle'?0xd74546:0x446ba6);
+       else m.material.color.lerp(new T.Color(0xa79f95),.55);
+     }
+     if(m.material.transparent!==boundary)m.material.needsUpdate=true;
+     m.material.transparent=boundary;
+     m.material.opacity=boundary?(m.name==='ventricular-wall'?.095:.32):1;
+     m.material.depthWrite=!boundary;
+     m.material.side=boundary?T.FrontSide:T.DoubleSide;
      if(focus&&m.name!==focus)m.material.color.lerp(new T.Color(0xbab0a6),.71);
      m.material.emissive.set(m.name===focus?0x4e130b:0x000000);
    });invalidate();

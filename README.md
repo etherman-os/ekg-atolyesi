@@ -43,3 +43,9 @@ Original application code: MIT. The [new procedural heart](public/models/ATLAS.m
 See [DESIGN.md](DESIGN.md) and [WRITING.md](WRITING.md) before making UI or copy changes. Contributions and reproducible bug reports are welcome.
 
 Created by [Berkay / Etherman](https://etherman.org/tr/) · [X](https://x.com/Berkayd48).
+
+## Astra 6.3 · eğitim ve canlı akış
+
+“Canlı akış” sentetik sinyalin son altı saniyesini gösterir. Durdurup iki noktayı işaretleyerek süreyi ve mutlak gerilim farkını okuyabilirsin. “Sabit şerit” ile EKG kâğıdını adım adım incele. Monitör sesi isteğe bağlıdır. Kalp sesi kaydı veya gerçek bir hasta bağlantısı yoktur.
+
+Run npm run dev in a separate terminal and use node tests/monitor.mjs for rendered audio, controls, freezing, focus and chamber checks. The offline onset test excludes device, system and speaker latency. For reproducible screenshots run node tests/capture.cjs http://127.0.0.1:8080/ astra-6.3. The captures use a Turkish locale, reduced motion, lead II and the first R peak at 0.41 seconds.

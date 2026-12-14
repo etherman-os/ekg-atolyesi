@@ -57,6 +57,11 @@
       </select></label>
      </div>
     </div>
+    <div class="streamline">
+       <div class="segment"><button type="button" id="live-flow" aria-pressed="false"><i aria-hidden="true"></i>Canlı akış</button><button type="button" id="fixed-flow" aria-pressed="true">Sabit şerit</button></div>
+       <span class="interval"><span>Son R–R</span> <strong id="rr-now" class="mono">—</strong></span>
+       <button type="button" id="focus-mode" aria-pressed="false" data-open="Odaklan" data-close="Normal görünüme dön" aria-label="Odaklan"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg><span>Odaklan</span></button>
+    </div>
     <div id="paper" class="paper"><div id="primary-caption" class="strip-caption" hidden><span>3B kalpte izlenen ritim</span><strong id="primary-name"></strong></div><div id="single-chart" class="chart" tabindex="0" role="region" aria-label="EKG şeridi"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div><div id="comparison" hidden>
       <label class="strip-caption" for="reference-select"><span>Karşılaştırma ritmi</span><select id="reference-select" class="select-plain"><option value="sinus">Normal sinüs ritmi</option><option value="brady">Sinüs bradikardisi</option><option value="tachy">Sinüs taşikardisi</option><option value="af">Atriyal fibrilasyon</option><option value="flutter">Atriyal flutter (2:1)</option><option value="pvc">Ventriküler erken vuru</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Monomorfik ventriküler taşikardi</option></select></label>
       <div id="reference-chart" class="chart" tabindex="0" role="region" aria-label="Karşılaştırma şeridi"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div></div><div id="multi-chart" class="multi-chart" hidden></div></div>
@@ -65,6 +70,7 @@
      <p id="tour-text" aria-live="polite"></p>
      <div class="tour-controls"><span id="tour-index" class="mono"></span><button id="tour-prev">Geri</button><button id="tour-next" class="solid"></button><button id="tour-close">Kapat</button></div>
     </div>
+    <div class="stream-time mono" hidden><span>−6 s</span><span>−5</span><span>−4</span><span>−3</span><span>−2</span><span>−1</span><span>0 s</span></div>
     <div class="timeline"><span id="clock" class="mono">0.41 s</span><input type="range" id="timeline" aria-label="Zaman imleci" min="0" max="6" step=".01" value=".41"><span class="mono" id="window-end">6.0 s</span></div>
     <div class="transport">
      <div class="transport-main"><button id="play" class="solid"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14m6-14v14" stroke-width="2.7"/></svg> <span>Duraklat</span></button><button id="reset" class="square" title="Başa al" aria-label="Başa al"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6m-2-1v-5h5"/></svg></button><button id="step" class="square" title="40 ms ileri" aria-label="40 ms ileri"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 7-10 7zm14 0v14"/></svg></button>
@@ -72,12 +78,16 @@
      </div>
      <div class="transport-tools"><button type="button" class="outline" id="sound" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h4l5-4v12l-5-4H3zm13 0 5 5m0-5-5 5"/></svg> <span>Monitör sesi</span></button><button type="button" class="outline" id="measure" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m3 15 12-12 6 6L9 21zm7-7 2.5 2.5m.5-5.5 2 2m-8 4 2 2"/></svg> <span>Ölç</span></button></div>
     </div>
+    <div id="monitor-settings" hidden>
+      <select id="timbre" aria-label="Monitör tonu"><option value="soft">Yumuşak · 660 Hz</option><option value="classic">Klasik · 880 Hz</option></select>
+      <label>Ses düzeyi<input type="range" id="level" min="0" max="100" value="32"><output id="level-now" for="level">32%</output></label>
+    </div><p id="audio-error" hidden role="status">Bu tarayıcıda ses başlatılamadı.</p>
     <div class="paper-meta mono"><button type="button" id="wave-guides" class="outline" aria-pressed="false">Dalga etiketleri</button><span>25 mm/s</span><span>10 mm/mV</span><span>1 mm = 40 ms</span><span id="measurement-status" role="status"></span></div>
    </section>
 
     <article class="panel model-panel" aria-labelledby="model-heading">
      <div class="panel-head"><h2 id="model-heading"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 5 8-5M12 12.5V21"/></svg> Kalp anatomisi</h2>
-      <div class="segment" aria-label="Kalp anatomisi"><button data-model-mode="electrical" aria-pressed="true">İletim</button><button data-model-mode="anatomy" aria-pressed="false">Anatomi</button></div>
+      <div class="segment" aria-label="Kalp anatomisi"><button data-model-mode="electrical" aria-pressed="true">İletim</button><button data-model-mode="anatomy" aria-pressed="false">Anatomi</button><button data-model-mode="cavities" aria-pressed="false">Boşluklar</button></div>
      </div>
      <div class="model-stage" id="model-stage">
       <img class="model-fallback" id="model-fallback" src="/models/atlas-heart.webp" alt="">

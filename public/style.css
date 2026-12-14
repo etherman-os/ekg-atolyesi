@@ -314,3 +314,58 @@ h1{font:400 clamp(37px,3.45vw,58px)/1.1 var(--serif);letter-spacing:-.044em}
 button.solid:hover{color:#fff;background:#0c4846}
 #tour-next{min-width:86px}
 #single-chart.partial:after{left:calc(var(--now) + var(--reveal,2px))}
+
+/* Live telemetry and the quiet reading view */
+.streamline,.stream-time,#monitor-settings,#monitor-settings label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.streamline{margin-bottom:12px;font-size:14px;color:var(--muted)}
+#live-flow i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.44}
+#live-flow.running i{opacity:1;background:#067d62}
+.stream-time{flex-wrap:nowrap;margin:6px 0;min-height:23px;gap:0;color:#665048;font-size:11px}
+.stream-time span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.stream-time span:last-child{justify-content:flex-end}
+.stream-time span:first-child{justify-content:flex-start}
+.live-chart .chart-cursor{background:#145f5a85}
+.interval{display:inline-flex;align-items:center;gap:8px}
+#rr-now{color:var(--ink);min-width:6ch;font-size:13px}
+#rr-now.beat{color:var(--teal)}
+#monitor-settings{padding:8px 0 12px;font-size:14px;color:var(--subtle)}
+#monitor-settings label{flex:1;min-width:186px}
+#level{width:90px;flex:1;min-height:32px}
+#level-now{font:13px var(--mono);min-width:4ch}
+#tour-open:before{content:none}
+body.focused :is(.masthead,.footer,.sidebar,.hero p,.guide,.atlas-jump){display:none}
+body.focused .body-grid{display:block;width:95%;max-width:1760px}
+body.focused .hero h1{font-size:clamp(25px,3.4vw,44px)}
+body.focused #simulator{padding-top:16px;row-gap:12px}
+body.focused #single-chart{height:clamp(200px,31vh,380px)}
+body.focused .model-stage{height:clamp(390px,62vh,690px)}
+@media(min-width:901px){
+ #single-chart{height:clamp(183px,15vw,264px)}
+ #simulator{row-gap:15px}
+ #simulator .hero p{max-width:76ch}
+ .streamline .segment button{min-height:31px}
+}
+@media(max-width:1130px){
+ #focus-mode span{display:none}
+}
+@media(max-width:650px){
+ .streamline{font-size:13px;gap:6px}
+ .streamline .segment button{font-size:13px;padding-inline:7px}
+ .interval{gap:4px}
+ #focus-mode{padding:6px;min-width:33px}
+ .interval strong{font-size:12px}
+ .stream-time{font-size:10px}
+ body.focused .model-stage{height:clamp(260px,37svh,369px)}
+ body.focused #single-chart{height:155px}
+ body.focused .hero .rate{margin-top:3px}
+}
+@media(max-width:380px){.interval{flex-direction:column;gap:0;font-size:11px}}
+.model-panel .segment button{padding-inline:8px}
+@media(max-width:1330px) and (min-width:901px){
+ .model-panel .panel-head{gap:6px}.model-panel .panel-head h2{font-size:18px}
+ .model-panel .segment button{padding-inline:6px;font-size:13px}
+}
+@media(max-width:650px){
+ .model-panel .panel-head{align-items:flex-start}
+ .model-panel .segment{flex-basis:100%}.model-panel .segment button{flex:1}
+}

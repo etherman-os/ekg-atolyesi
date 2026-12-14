@@ -21,3 +21,8 @@ Hide the future strip during a question. Let the learner predict and then reveal
 ## Release review
 
 Check the six sections in Turkish, English and Spanish at 320, 390, 768, 1024 and 1440 px. Exercise eight rhythms, twelve leads, calipers, audio, case editor, controls, language persistence and WebGL fallback. Preserve sources and limitations. Keep this design in preview until approved.
+
+## Astra 6.3 · 14 December 2026
+
+First watch the signal, then pause to study it. A rolling strip draws the preceding six simulated seconds up to the right edge. Fixed mode is for reading the full sheet. A whole number of rhythm periods supplies the initial history so the cursor starts at the same phase. Motion reduction defaults to a stationary strip. Focus mode removes the page navigation and enlarges the drawing. Compare and twelve-lead views use fixed paper.
+The monitor is opt-in and emits a short synthetic tone for each ventricular event. Its tone and volume are independent of system volume. The paired chamber view is a teaching illustration, not a measurement of volume.

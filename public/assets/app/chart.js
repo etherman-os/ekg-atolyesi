@@ -25,6 +25,7 @@ export class Chart {
   paint() {
     const w=this.el.clientWidth,h=this.el.clientHeight;
     if(!this.sample||w<40||h<30)return;
+    this.tile=null;
     const pixel=Math.min(2,devicePixelRatio||1);
     this.canvas.width=Math.round(w*pixel);this.canvas.height=Math.round(h*pixel);
     const c=this.canvas.getContext('2d');
@@ -39,6 +40,10 @@ export class Chart {
     const zero=limit(.59*h,8+top*10*mm,h-8+bottom*10*mm);
     const y=mv=>zero-10*mm*mv,x=sec=>left+25*mm*(sec-this.start);
     this.scale={x,y,mm};
+    if(this.el.id==='single-chart'){
+      const axis=document.querySelector('.stream-time');
+      axis.style.paddingLeft=left+'px';axis.style.paddingRight=(w-x(this.start+this.range))+'px';
+    }
     for(const step of [1,5]){
       if(mm<1.45&&step===1)continue;
       c.beginPath();
@@ -53,10 +58,48 @@ export class Chart {
       const a=left-mm*7;
       c.moveTo(a,zero);c.lineTo(a+mm,zero);c.lineTo(a+mm,y(1));c.lineTo(a+6*mm,y(1));c.lineTo(a+6*mm,zero);
     }
+    if(!this.mini){
+      c.lineTo(left,zero);c.lineWidth=w>520?1.65:1.32;c.strokeStyle='#382622';c.stroke();
+      this.blank??=document.createElement('canvas');
+      this.blank.width=this.canvas.width;this.blank.height=this.canvas.height;
+      this.blank.getContext('2d').drawImage(this.canvas,0,0);
+    }
+    c.beginPath();
     trace.forEach((mv,i)=>c.lineTo(left+i*25*mm*this.range/count,y(mv)));
     c.lineWidth=this.mini?1.12:w>520?1.65:1.32;c.strokeStyle='#382622';c.stroke();
     if(this.guides)this.labels(c,x,y,w,h);
     this.mark(this.at??this.start);this.measurement(this.points);
+  }
+  // Only the past six seconds are visible. Cache overlapping trace tiles.
+  roll(now){
+    if(!this.scale||!this.el.clientWidth||!this.blank)return;
+    const w=this.el.clientWidth,h=this.el.clientHeight;
+    const step=this.scale.mm*25,start=now-this.range;
+    const left=this.scale.x(this.start);
+    const px=this.canvas.width/w,py=this.canvas.height/h;
+    let tile=this.tile;
+    if(!tile||start<tile.base||now>tile.end){
+      const base=Math.floor(start)-.1,end=base+this.range+4;
+      const sample=prepareSignal(this.rhythm,base,end);
+      const paper=document.createElement('canvas');
+      paper.width=Math.ceil((end-base)*step*px)+3;paper.height=this.canvas.height;
+      const ink=paper.getContext('2d');
+      ink.scale(px,py);ink.beginPath();
+      const n=Math.ceil((end-base)*Math.max(500,step*px*1.5));
+      for(let i=0;i<=n;i++){
+        const t=(end-base)*i/n;
+        ink.lineTo(t*step,this.scale.y(sample(base+t,this.lead)));
+      }
+      ink.lineWidth=w>520?1.68:1.4;
+      ink.lineCap='round';ink.lineJoin='round';ink.strokeStyle='#302323';ink.stroke();
+      tile=this.tile={base,end,sample,paper};
+    }
+    this.start=start;this.sample=tile.sample;
+    const c=this.canvas.getContext('2d');
+    c.setTransform(1,0,0,1,0,0);c.drawImage(this.blank,0,0);
+    const span=this.range*step*px;
+    c.drawImage(tile.paper,(start-tile.base)*step*px,0,span,this.canvas.height,left*px,0,span,this.canvas.height);
+    c.setTransform(px,0,0,py,0,0);this.mark(now);
   }
   labels(c,x,y,w,h) {
     const r=this.rhythm;
@@ -87,7 +130,7 @@ export class Chart {
   mark(time) {
     this.at=time;
     if(!this.cursor||!this.scale)return;
-    this.cursor.hidden=time<this.start||time>this.start+this.range;
+    this.cursor.hidden=time<this.start-1e-7||time>this.start+this.range+1e-7;
     if(this.cursor.hidden)return;
     this.el.style.setProperty('--now',this.scale.x(time)+'px');
     this.cursor.style.transform='translate3d('+this.scale.x(time)+'px,0,0)';

@@ -64,6 +64,56 @@ for (const id of leadOrder) {
   createSmallChart(id, $('#atlas-mini'), atlasCharts, id => { setLead(id); updateAtlas(); }, false);
 }
 
+let flowing=!motion.matches && !query.has('ref') && !query.has('study') && query.get('mode')!=='paper';
+let latestBeat=-Infinity,rrEnd=-Infinity;
+function warmStart(){
+  const period=scenario().period;
+  if(time<pageLength)time+=Math.ceil((pageLength-time)/period)*period;
+}
+function flowUI(){
+  const on=flowing&&playing;
+  btnState('#live-flow',flowing);btnState('#fixed-flow',!flowing);
+  $('#live-flow').classList.toggle('running',on);
+  $('.stream-time').hidden=!on;
+  $('.timeline').hidden=on;
+  $('#single-chart').classList.toggle('live-chart',on);
+  $('#wave-guides').hidden=stripMode==='all'||on;
+}
+function setFlow(on){
+  leaveTour();
+  flowing=on;
+  if(on){
+    if(stripMode!=='single')setStripMode('single');
+    setPlaying(true);
+  }else{
+    page=playing?Math.floor(time/pageLength)*pageLength:page;
+    flowUI();redraw();
+  }
+}
+function updateInterval(){
+  if(time<latestBeat-1e-5||time>=rrEnd){
+    const beats=repeatEvents(scenario(),'ventricular',time-4,time+2);
+    const n=beats.findLastIndex(b=>b.t<=time);
+    latestBeat=beats[n]?.t??time;rrEnd=beats[n+1]?.t??time+.15;
+    $('#rr-now').textContent=n>0?Math.round((latestBeat-beats[n-1].t)*1000)+' ms':'—';
+  }
+  $('#rr-now').classList.toggle('beat',playing&&time-latestBeat<.1);
+}
+function toggleFocus(value){
+  const button=$('#focus-mode');
+  document.body.classList.toggle('focused',value);
+  btnState('#focus-mode',value);
+  button.querySelector('span').textContent=value?button.dataset.close:button.dataset.open;
+  button.setAttribute('aria-label',button.querySelector('span').textContent);
+  if(value)window.scrollTo(0,0);
+}
+$('#focus-mode').addEventListener('click',()=>toggleFocus(!document.body.classList.contains('focused')));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.body.classList.contains('focused'))toggleFocus(false);
+});
+$('#live-flow').addEventListener('click',()=>setFlow(true));
+$('#fixed-flow').addEventListener('click',()=>setFlow(false));
+
 function updateAddress() {
   const next = new URL(location.href);
   if (rhythmId === 'sinus' || custom) next.searchParams.delete('ritim');
@@ -93,7 +143,7 @@ function updateView() {
   });
   if (view === 'derivasyonlar') updateAtlas();
   if (view === 'pratik' && !quizReady) updateQuiz();
-  if (view !== 'simulator') { leaveTour(); setPlaying(false); }
+  if (view !== 'simulator') { toggleFocus(false); leaveTour(); setPlaying(false); }
   else { loadModel(); redraw(); }
   updateAddress();
 }
@@ -104,8 +154,18 @@ function setPlaying(play) {
   lastFrame = performance.now();
   playing = play;
   if (play && measure) setMeasure(false);
+  if(flowing && (play || single.el.classList.contains('live-chart'))){
+    if(play){
+      warmStart();
+      if(single.guides){single.guides=reference.guides=false;btnState('#wave-guides',false);single.paint()}
+    }
+    page=Math.max(0,time-pageLength);
+    redraw();
+  }
+  flowUI();
   $('#play').innerHTML = `${icon(play ? 'pause' : 'play',16)} <span>${t(play ? 'pause' : 'play')}</span>`;
   $('#play').setAttribute('aria-label', t(play ? 'pause' : 'play'));
+  if(play)scheduleAudio();
 }
 function setLead(id) {
   if (!leads.includes(id)) return;
@@ -116,8 +176,11 @@ function setLead(id) {
   updateAddress();
 }
 function setStripMode(mode) {
+  if(mode!=='single' && flowing){
+    flowing=false;page=Math.floor(time/pageLength)*pageLength;
+  }
   stripMode = mode;
-  $('#wave-guides').hidden = mode === 'all';
+  flowUI();
   for (const [id, value] of [['#single-lead','single'],['#compare-strips','compare'],['#all-leads','all']]) {
     btnState(id, mode === value);
   }
@@ -131,6 +194,7 @@ function setStripMode(mode) {
 }
 function redraw() {
   const signal = scenario();
+  visualTime='';
   single.set(signal, lead, page, pageLength);
   if (stripMode === 'compare') {
     if (rhythmId === referenceId && !custom) referenceId = rhythmId === 'sinus' ? 'brady' : 'sinus';
@@ -158,7 +222,8 @@ function useRhythm(id, user = true) {
   custom = null;
   rhythmId = id;
   if (user) time = rhythms[id].atrial[0]?.t ?? rhythms[id].ventricular[0]?.t ?? .2;
-  page = 0;
+  if(flowing && playing)warmStart();
+  page = flowing?Math.max(0,time-pageLength):0;
   marks = [];
   setModelLead(null);
   model?.setTerritory(null);
@@ -169,6 +234,7 @@ function useRhythm(id, user = true) {
 
 function updateLesson() {
   leaveTour();
+  latestBeat=rrEnd=-Infinity;
   tourOpen.hidden=!!custom;
   const info = currentLesson(), r = scenario();
   $('#rhythm-name').textContent = custom?.name || info.name[lang];
@@ -190,20 +256,22 @@ function updateLesson() {
     button.className = 'outline';
     button.dataset.phase = phase;
     button.textContent = phases[phase][0][lang];
-    button.addEventListener('click', () => { setPlaying(false); seek(phaseTime(scenario(),phase)); });
+    button.addEventListener('click', () => { flowing=false;setPlaying(false);page=-1; seek(phaseTime(scenario(),phase)); });
     buttons.append(button);
   }
   lastPhase = '';
 }
 function drawMoment() {
   const state = currentState();
-  single.mark(time);
+  updateInterval();
+  if(flowing&&playing)single.roll(time);
+  else single.mark(time);
   single.measurement(marks);
   if (stripMode === 'compare') reference.measurement(marks);
   if (stripMode === 'compare') reference.mark(time);
   if (stripMode === 'all') for (const chart of charts.values()) chart.mark(time);
   const formatted = time.toFixed(2) + ' s';
-  if (visualTime !== formatted) {
+  if (!(flowing&&playing) && visualTime !== formatted) {
     $('#clock').textContent = formatted;
     $('#timeline').value = time;
     visualTime = formatted;
@@ -224,6 +292,15 @@ function seek(seconds) {
 }
 function advance(seconds) {
   time = Math.max(0, seconds);
+  if(flowing&&playing){
+    page=time-pageLength;
+    drawMoment();
+    return;
+  }
+  if(!playing && page>=0){
+    if(time>=page-1e-6 && time<=page+pageLength+1e-6){drawMoment();return}
+    if(time>page+pageLength && flowing){page=time-pageLength;redraw();return}
+  }
   const next = Math.floor(time / pageLength) * pageLength;
   if (next !== page) { page = next; redraw(); }
   else drawMoment();
@@ -244,7 +321,8 @@ function recordPoint(seconds) {
   else {
     const delta = Math.abs(marks[1] - marks[0]);
     const rounded = Math.round(delta * 1000);
-    $('#measurement-status').textContent = `Δt ${rounded} ms · ${(delta / .04).toLocaleString(lang,{maximumFractionDigits:1})} ${local('küçük kare','small squares')}`;
+    const dv = Math.abs(single.sample(marks[0],lead)-single.sample(marks[1],lead));
+    $('#measurement-status').textContent = `Δt ${rounded} ms · |ΔV| ${dv.toLocaleString(lang,{maximumFractionDigits:2,minimumFractionDigits:2})} mV · ${(delta / .04).toLocaleString(lang,{maximumFractionDigits:1})} ${local('küçük kare','small squares')}`;
   }
   single.measurement(marks);
   if (stripMode === 'compare') reference.measurement(marks);
@@ -278,12 +356,17 @@ $('#timeline').addEventListener('input', e => { setPlaying(false); seek(Number(e
 $('#measure').setAttribute('aria-label', t('measure'));
 $('#measure').addEventListener('click', () => setMeasure(!measure));
 $('#play').addEventListener('click', () => setPlaying(!playing));
-$('#reset').addEventListener('click', () => { if (measure) setMeasure(false); seek(0); });
+$('#reset').addEventListener('click', () => {
+  if (measure) setMeasure(false);
+  time=0;if(flowing&&playing)warmStart();
+  page=-1;seek(time);
+});
 $('#step').addEventListener('click', () => { setPlaying(false); seek(time + .04); });
 function changeSpeed(value) {
   audio.reset();
   lastFrame = performance.now();
   speed = value;
+  scheduleAudio();
   $('#speed').value = String(value).replace(/^0\./,'.');
   $('#slow-heart')?.setAttribute('aria-pressed',String(speed === .25));
 }
@@ -301,13 +384,22 @@ $('#sound').setAttribute('aria-label', t('sound'));
 let waitingForAudio = false;
 $('#sound').addEventListener('click', async () => {
   if (waitingForAudio) return;
+  const enabling=!audio.enabled;
   waitingForAudio = true;
   try { if (audio.enabled) audio.disable(); else await audio.enable(); }
   catch { audio.disable(); }
   waitingForAudio = false;
+  $('#audio-error').hidden=!enabling||!!audio.enabled;
+  $('#monitor-settings').hidden=!audio.enabled;
+  if(audio.enabled)scheduleAudio();
   btnState('#sound', Boolean(audio.enabled));
   $('#sound').innerHTML = `${icon(audio.enabled ? 'volume' : 'mute',16)} <span>${t('sound')}</span>`;
 });
+$('#level').addEventListener('input',e=>{
+  $('#level-now').textContent=e.target.value+'%';
+  audio.volume(Number(e.target.value)/100);
+});
+$('#timbre').addEventListener('change',e=>{audio.timbre=e.target.value;audio.reset();scheduleAudio()});
 $$('.rhythm-link').forEach(button => button.addEventListener('click', () => useRhythm(button.dataset.rhythm)));
 $('#mobile-rhythm').addEventListener('change', event => useRhythm(event.target.value));
 $$('[data-model-mode]').forEach(button => button.addEventListener('click', () => {
@@ -341,7 +433,10 @@ function setModelLead(value) {
 function updateModelFoot() {
   const foot = $('#model-foot');
   $$('[data-model-mode]').forEach(b => b.setAttribute('aria-pressed',String(modelMode === b.dataset.modelMode)));
-  if (modelMode === 'anatomy') {
+  if (modelMode === 'cavities') {
+    const note=choose('Boşlukların şekil değişimini izle. Hacimler şematiktir.','Follow the change in cavity shape. Volumes are illustrative.','Observa cómo cambia la forma de las cavidades. Los volúmenes son esquemáticos.');
+    foot.innerHTML=`<span class="legend"><span><i style="--dot:#335683"></i>${anatomy['right-ventricle'][0][lang]}</span><span><i style="--dot:#ad303b"></i>${anatomy['left-ventricle'][0][lang]}</span></span><p>${note}</p>`;
+  } else if (modelMode === 'anatomy') {
     foot.innerHTML = `<label><span class="sr-only">${t('picking')}</span><select id="structure-select"><option value="">${t('picking')}</option>${Object.entries(anatomy).map(([id,[name]]) => `<option value="${id}" ${id === activeStructure ? 'selected' : ''}>${name[lang]}</option>`).join('')}</select></label>${activeStructure ? `<p>${anatomy[activeStructure][1][lang]}</p>` : ''}`;
     $('#structure-select').addEventListener('change', e => {
       const selected = e.target.value;
@@ -508,13 +603,9 @@ document.addEventListener('visibilitychange', () => { audio.reset(); lastFrame =
 function scheduleAudio() {
   if (!audio.enabled || !playing || document.hidden || view !== 'simulator') return;
   const current = time + Math.max(0,performance.now() - lastFrame) / 1000 * speed;
-  const horizon = current + .17 * speed;
-  for (const beat of repeatEvents(scenario(),'ventricular',Math.max(audio.through,current),horizon)) {
-    if (beat.t > audio.through) audio.beep((beat.t-current)/speed);
-  }
-  audio.through = horizon;
+  audio.schedule(scenario(),current,speed);
 }
-setInterval(scheduleAudio,45);
+setInterval(scheduleAudio,25);
 
 // Reveal the strip up to each observation. Move the model on the same clock.
 const tour = $('#tour'), tourOpen = $('#tour-open'), tourText = $('#tour-text');
@@ -546,7 +637,7 @@ function showStop(i,animate=true){
 }
 function beginTour(){
   if(custom)return;
-  setPlaying(false);
+  flowing=false;page=0;setPlaying(false);
   setStripMode('single');
   setMeasure(false);
   if(single.guides)$('#wave-guides').click();
@@ -578,7 +669,7 @@ $('#single-chart').addEventListener('keydown',leaveTour);
 
 function tick(now) {
   const delta = Math.max(0,(now - (lastFrame || now)) / 1000);
-  lastFrame = now;
+  lastFrame = Math.max(lastFrame,now);
   if (view === 'simulator') {
     if (flight && !document.hidden) {
       const f=Math.min(1,Math.max(0,(now-flight.start)/flight.duration));
@@ -593,6 +684,7 @@ function tick(now) {
 }
 installModules({
   openCase(synthetic) {
+    flowing=false;
     rhythmId = synthetic.base;
     custom = synthetic;
     model?.setTerritory(synthetic.territory);
@@ -616,6 +708,7 @@ setPlaying(playing);
 setLead(lead);
 setStripMode(stripMode);
 updateView();
+if(query.get('focus')==='1'&&view==='simulator')toggleFocus(true);
 if(view==='simulator'&&query.get('study')==='1'){
   beginTour();
   const direct=new URL(location.href);
