@@ -67,10 +67,10 @@ function installBasics(api) {
   let selected = null;
   const placed = new Set();
   function switchPlate(name){
-    $('[data-diagram]').forEach(el=>el.hidden=el.dataset.diagram!==name);
-    $('[data-plate]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plate===name)));
+    $$('[data-diagram]').forEach(el=>el.hidden=el.dataset.diagram!==name);
+    $$('[data-plate]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plate===name)));
   }
-  $('[data-plate]').forEach(el=>el.onclick=()=>switchPlate(el.dataset.plate));
+  $$('[data-plate]').forEach(el=>el.onclick=()=>switchPlate(el.dataset.plate));
   function show() {
     $('#placement-count').textContent = placed.size + ' / 10';
     $$('[data-electrode]',target).forEach(b => {
