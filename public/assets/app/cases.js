@@ -16,7 +16,7 @@ const caseText = (name,history,clue,explain,scenario,labs) => ({name,history,clu
 export const cases = {
   acs: caseText(
     translation('Göğüs ağrısı · ST elevasyonu','Chest pain · ST elevation'),
-    translation('59 yaşında sentetik hasta. 35 dakika önce başlayan baskı tarzı göğüs ağrısı ve terleme ile geliyor.','A synthetic 59-year-old patient presents with pressure-like chest pain and sweating that started 35 minutes ago.'),
+    translation('59 yaşındaki hasta, 35 dakika önce başlayan göğüste baskı hissi ve terlemeyle başvuruyor.','A 59-year-old patient presents with pressure-like chest pain and sweating that started 35 minutes ago.'),
     translation('V2–V4’te ST elevasyonu, inferior derivasyonlarda karşılık değişiklikleri.','ST elevation in V2–V4 with reciprocal inferior changes.'),
     translation('İskemik EKG değişikliği ilk troponin sonucu gelmeden görülebilir. Akut koroner oklüzyon düşündüren bir EKG acil uzman değerlendirmesi gerektirir. İlk troponin düzeyinin düşük olması bunu dışlamaz.','Ischemic ECG findings can appear before the first troponin result. An ECG suggesting acute coronary occlusion warrants emergency expert evaluation. A low initial troponin does not exclude it.'),
     {base:'sinus',rate:86,territory:'anterior',elevation:.29,tScale:1.15,primaryLead:'V3'},
@@ -24,7 +24,7 @@ export const cases = {
   ),
   potassium: caseText(
     translation('Kas güçsüzlüğü · Hiperkalemi','Weakness · Hyperkalemia'),
-    translation('68 yaşında sentetik hasta. Böbrek fonksiyon kaybı öyküsüyle birlikte yeni kas güçsüzlüğü bildiriyor.','A synthetic 68-year-old patient with impaired kidney function reports new muscle weakness.'),
+    translation('Böbrek işlevleri azalmış 68 yaşındaki hasta, yeni başlayan kas güçsüzlüğünden yakınıyor.','A 68-year-old patient with impaired kidney function reports new muscle weakness.'),
     translation('Özellikle prekordiyal derivasyonlarda sivri T dalgaları.','Peaked T waves, especially in the precordial leads.'),
     translation('EKG değişikliklerinin şiddeti potasyum düzeyini güvenilir biçimde ölçmez. Bu örneği V2–V4’teki T dalgası ile laboratuvar sonucunu bir arada okumak için kullan.','ECG changes do not reliably quantify potassium levels. Compare the T-wave pattern in V2–V4 with the laboratory result in this example.'),
     {base:'sinus',rate:62,territory:'none',elevation:0,tScale:2.12,primaryLead:'V3'},
@@ -32,7 +32,7 @@ export const cases = {
   ),
   palpitations: caseText(
     translation('Çarpıntı · Atriyal fibrilasyon','Palpitations · Atrial fibrillation'),
-    translation('46 yaşında sentetik hasta. Sabah başlayan çarpıntı sırasında nabız aralıkları değişken.','A synthetic 46-year-old patient presents with palpitations and variable pulse intervals since this morning.'),
+    translation('46 yaşındaki hasta sabahtan beri çarpıntı hissediyor. Nabız aralıkları değişken.','A 46-year-old patient presents with palpitations and variable pulse intervals since this morning.'),
     translation('DII’de seçilebilir P yok, R–R aralıkları düzensiz.','Lead II shows no discernible P waves and irregular R–R intervals.'),
     translation('Bu vakada ritim EKG ile tanınır. Elektrolitler eşlik eden nedenleri araştırma bağlamında sunulur.','The ECG identifies the rhythm in this case. Electrolytes are included to illustrate evaluation for accompanying factors.'),
     {base:'af',rate:109,territory:'none',elevation:0,tScale:1,primaryLead:'II'},

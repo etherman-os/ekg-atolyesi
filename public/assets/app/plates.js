@@ -2,7 +2,7 @@
 const chest={V1:[145,170],V2:[175,170],V3:[199,186],V4:[223,202],V5:[252,202],V6:[281,202]};
 const limbs={RA:[78,194],LA:[242,194],RL:[137,315],LL:[183,315]};
 const ink='stroke="#8e6852" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"';
-const ribLines=[[90,58,99],[109,48,124],[132,39,154],[155,34,189],[185,31,222],[210,35,248],[228,42,270]].map(([y,x,z],i)=>{
+const ribLines=[[90,58,99],[109,48,124],[132,39,154],[155,34,189],[185,46,216],[210,54,244],[228,61,271]].map(([y,x,z],i)=>{
  const d='M151 '+y+' C'+(125-i*2)+' '+(y-7)+' '+(x+25)+' '+(y-25+i)+' '+x+' '+z;
  return '<path d="'+d+'" stroke="#ac8a70" stroke-width="9"/><path d="'+d+'" stroke="url(#bone)" stroke-width="7.4"/><path d="'+d+'" stroke="#fffbf1" stroke-width="2"/>';
 }).join('');
@@ -10,7 +10,7 @@ const chestView=`<defs>
 <linearGradient id="skin"><stop stop-color="#e4c5ae"/><stop offset=".33" stop-color="#faedda"/><stop offset=".55" stop-color="#f4e4cf"/><stop offset="1" stop-color="#dfbea1"/></linearGradient>
 <linearGradient id="bone" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#e6d5b5"/><stop offset=".5" stop-color="#fff8e7"/><stop offset="1" stop-color="#f3dfbf"/></linearGradient>
 <g id="ribs" fill="none" stroke-linecap="round">${ribLines}
-<path d="M151 237 Q118 241 95 268 T52 296 M137 247 Q114 277 77 295" stroke="#bb9472" stroke-width="1.5"/>
+<path d="M151 237 Q118 241 99 268 T64 296 M137 247 Q114 277 77 295" stroke="#bb9472" stroke-width="1.5"/>
 <path d="M150 75C125 77 91 45 50 65" stroke="#8f694d" stroke-width="10"/>
 <path d="M150 75C125 77 91 45 50 65" stroke="#fff4dc" stroke-width="8"/>
 </g></defs>

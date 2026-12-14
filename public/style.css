@@ -710,3 +710,11 @@ body.focused .model-panel{position:static}
  .case-results li{grid-template-columns:46px 1fr 1.2fr}
  .secondary .atlas-switch label{display:block}
 }
+
+@media(min-width:1250px){
+ .ecg-panel .interval{display:inline-flex}
+}
+#tour{scroll-margin:12px}.paper{scroll-margin-top:12px}
+#simulator:has(#tour:not([hidden])) .phase-buttons,#simulator:has(#tour:not([hidden])) .guide{display:none}
+#library .side-bottom a{text-underline-offset:4px}
+#editor .studio-fields input:disabled{cursor:not-allowed}

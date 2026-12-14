@@ -154,7 +154,7 @@ function updateView() {
   });
   if (view === 'derivasyonlar') updateAtlas();
   const current=$('.topnav [aria-current]');
-  if(current) document.title=current.textContent+' · '+$('.wordmark').textContent.trim();
+  if(current) document.title=current.textContent.trim()+' · '+$('.wordmark').textContent.trim();
   if(current&&innerWidth>760) $('.topnav').scrollLeft=Math.max(0,current.offsetLeft-80);
   if (view === 'pratik' && !quizReady) updateQuiz();
   if (view !== 'simulator') { toggleFocus(false); leaveTour(); setPlaying(false); }
@@ -268,6 +268,9 @@ function updateLesson() {
   const buttons = $('#phase-buttons');
   buttons.replaceChildren();
   for (const phase of r.phases) {
+    // A VT example contains only wide ventricular events. Avoid a duplicate
+    // narrow QRS stop that cannot be activated by the simulation clock.
+    if(phase==='r' && !r.ventricular.some(v=>v.kind==='narrow'))continue;
     const button = document.createElement('button');
     button.className = 'outline';
     button.dataset.phase = phase;

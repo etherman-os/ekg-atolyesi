@@ -171,7 +171,7 @@ function installCases(api) {
   const selector = $('#case-select'), slider = $('#case-time');
   $('#case-results').setAttribute('aria-live','polite');
   $('#vakalar .hero h1').textContent=phrase('Acil vakalar','Emergency cases','Casos de urgencias');
-  $('#vakalar .hero p').textContent=phrase('Önce şeridi yorumla. Sonuçlar geldikçe ilk yorumunu gözden geçir.','Read the strip first. Revisit your interpretation as results arrive.','Lee la tira y revisa tu interpretación a medida que lleguen los resultados.');
+  $('#vakalar .hero p').textContent=phrase('Kurgusal bir vaka seç. Önce şeridi yorumla, ardından sonuçları sırayla aç.','Choose a fictional case. Read the strip first, then review each result as it arrives.','Elige un caso ficticio. Lee la tira y revisa tu interpretación a medida que lleguen los resultados.');
   const caseChart = new Chart($('#case-preview'));
   const studioChart = new Chart($('#studio-preview'));
   const caseLead = $('#case-lead');
