@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Sol 6.2 ve Astra 6.3 · EKG Atölyesi</title>
+<link rel="icon" href="../favicon.svg?v=atlas2">
+<link rel="stylesheet" href="compare.css">
+<script defer src="compare.js"></script>
+</head>
+<body>
+<header><a href="../"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8c2c29" stroke-width="1.5" aria-hidden="true"><path d="M1 13h3q1-4 2 0h2l1 3 2-13 2.2 18 1.9-8H17q2-6 4 0h2"/></svg><span data-en="ECG Workshop">EKG Atölyesi</span></a><button id="lang">English</button></header>
+<main>
+<div class="title"><h1>Sol 6.2 <span>/</span> Astra 6.3</h1><div class="settings"><div role="group" aria-label="Görünüm" data-label="View">
+<button data-view="pair" aria-pressed="true" data-en="Side by side">Yan yana</button><button data-view="split" aria-pressed="false" data-en="Overlay">Üst üste</button><button data-view="live" aria-pressed="false" data-en="Live demo">Canlı dene</button></div>
+<div role="group" aria-label="Ekran" data-label="Screen"><button id="wide" aria-pressed="true" data-en="Desktop">Masaüstü</button><button id="phone" aria-pressed="false" data-en="Phone">Telefon</button></div></div></div>
+<p id="intro" data-en="Both captures show the first R peak in lead II at 0.41 seconds. Same sinus rhythm, 72 bpm, 1×. The interface in both captures is Turkish.">İki görüntü de aynı anda durduruldu. Normal sinüs ritmi, 72 atım/dk, DII, 1× ve ilk R tepesi (0,41 sn).</p>
+<section id="gallery">
+ <div class="labels">
+ <a href="sol/" target="_blank" rel="noopener">Sol 6.2 ↗</a>
+ <a href="../" target="_blank" rel="noopener">Astra 6.3 ↗</a>
+ </div>
+ <div id="pair">
+  <a href="sol-6.2-1440.png" target="_blank" rel="noopener"><img alt="Sol 6.2" src="sol-6.2-1440.png"></a>
+  <a href="astra-6.3-1440.png" target="_blank" rel="noopener"><img alt="Astra 6.3" src="astra-6.3-1440.png"></a>
+ </div>
+ <div id="split" hidden>
+  <div class="overlay"><img alt="Astra 6.3" src="astra-6.3-1440.png"><img alt="Sol 6.2" id="older" src="sol-6.2-1440.png"><div id="seam" aria-hidden="true"></div>
+   <input type="range" min="0" max="100" value="50" id="slide" aria-label="Karşılaştırma çizgisini kaydır" data-label="Move comparison divider">
+  </div>
+ </div>
+ <div id="live" hidden>
+  <div id="livebar"><select id="rhythm" aria-label="Ritim" data-label="Rhythm"><option value="sinus" data-en="Normal sinus rhythm">Normal sinüs ritmi</option><option value="mobitz">Mobitz I</option><option value="af" data-en="Atrial fibrillation">Atriyal fibrilasyon</option><option value="flutter" data-en="Atrial flutter">Atriyal flutter</option><option value="pvc" data-en="Ventricular premature beat">Ventriküler erken vuru</option><option value="vt" data-en="Ventricular tachycardia">Ventriküler taşikardi</option><option value="brady" data-en="Sinus bradycardia">Sinüs bradikardisi</option><option value="tachy" data-en="Sinus tachycardia">Sinüs taşikardisi</option></select>
+  <span data-en="The two simulators run independently. Enable one monitor at a time.">Simülatörler bağımsız çalışır. Sesi tek tarafta aç.</span></div>
+  <div id="frames"></div>
+ </div>
+</section>
+<div class="download"><a id="oldfile" download href="sol-6.2-1440.png">Sol 6.2 · PNG ↓</a><span id="size">1440 × 960</span><a id="newfile" download href="astra-6.3-1440.png">Astra 6.3 · PNG ↓</a></div>
+<article>
+<div><h2 data-en="Three things to try">Üç deneme</h2>
+<ol>
+<li data-en="Watch a strip through the sixth second. In Astra, freeze the rolling trace and measure two points.">Şeridi altıncı saniyeye kadar izle. Astra’da akışı durdurup iki noktayı ölç.</li>
+<li><a href="../?ritim=mobitz&amp;study=1" data-en="Open the Mobitz I lesson">Mobitz I alıştırmasını aç</a><span data-en=". At the fourth P wave, predict the next event and reveal the rest of the strip.">. Dördüncü P dalgasında tahminini yap, sonra şeridin devamını aç.</span></li>
+<li data-en="Switch between conduction and the two cavity shapes. Follow the same beat at quarter speed.">İletim ve Boşluklar arasında geçiş yap. Aynı atımı çeyrek hızda izle.</li>
+</ol></div>
+<div><h2 data-en="What was compared?">Neyi karşılaştırıyoruz?</h2>
+<p data-en="These are project version labels. Astra was developed on top of Sol with additional feedback. This is a product comparison, not a controlled evaluation of AI models.">Sol ve Astra proje sürümlerine verdiğimiz adlar. Astra, Sol’un üzerine ek geri bildirimlerle geliştirildi. Burada iki arayüzü karşılaştırıyoruz. Bu çalışma tek başına yapay zekâ modellerinin performansını ölçmez.</p>
+<p data-en="Full-page screenshots at the same viewport size. Sol was captured on 13 December 2026 and Astra on 14 December 2026. Synthetic ECGs for education only.">Ekran görüntüleri aynı pencere boyutunda tam sayfa alındı. Sol 13 Aralık, Astra 14 Aralık 2026. EKG örnekleri sentetiktir ve yalnızca eğitim içindir.</p>
+<small>Sol 6.2 · <a href="sol/models/ATTRIBUTION.md">BodyParts3D © The Database Center for Life Science · CC BY 4.0 · OrganUI</a></small>
+</div></article>
+</main>
+</body></html>

@@ -1,0 +1,54 @@
+@font-face{font-family:Atlas;src:url('../fonts/source-serif-4-latin-400-normal.woff2');font-display:swap}
+@font-face{font-family:Atlas;src:url('../fonts/source-serif-4-latin-ext-400-normal.woff2');unicode-range:U+0100-024F,U+1E00-1EFF;font-display:swap}
+@font-face{font-family:Text;src:url('../fonts/source-sans-3-latin-400-normal.woff2');font-display:swap}
+@font-face{font-family:Text;src:url('../fonts/source-sans-3-latin-ext-400-normal.woff2');unicode-range:U+0100-024F,U+1E00-1EFF;font-display:swap}
+:root{background:#faf9f5;color:#242f34;font:17px/1.5 Text,sans-serif;--teal:#165b58;--red:#872e28;--hair:#d4d5cd}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;width:min(93%,1850px)}
+header,.title,.settings,.labels,.download,#livebar,header a{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:68px;border-bottom:1px solid var(--hair)}
+a{color:var(--red);text-underline-offset:4px}
+header a{color:inherit;text-decoration:none;font:600 23px Atlas,serif;gap:7px;letter-spacing:-.04em}
+h1,h2{margin:0;font:400 clamp(38px,4vw,68px)/1.1 Atlas,serif;letter-spacing:-.05em}
+h1 span{color:#ad9d88;margin-inline:.08em}
+.title{margin:34px 0 10px}
+.settings>[role=group]{display:flex}
+button,select{font:inherit;font-size:16px;min-height:38px;padding:6px 13px;border:1px solid #c3c9c4;color:inherit;background:#fffefa;cursor:pointer;border-radius:3px}
+button+button{margin-left:-1px}
+button[aria-pressed=true]{color:#fff;background:var(--teal);border-color:var(--teal)}
+button:hover:not([aria-pressed=true]){background:#f1f0eb}
+:focus-visible{outline:3px solid #00798c;outline-offset:3px}
+#intro{color:#4e595b;margin:0 0 26px}
+#gallery,.download{margin:auto}
+.labels a{font:400 23px Atlas,serif;letter-spacing:-.03em;text-decoration:none}
+.labels a:last-child{color:var(--teal)}
+.labels,.download{margin:15px 0 9px}
+#pair,#frames,article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.65vw,34px)}
+img{width:100%;display:block}
+#pair a,#frames>div,.overlay{background:#edece6;border:1px solid #c8c9c3;align-self:start;position:relative;overflow:hidden}
+#pair a:hover{outline:2px solid var(--teal)}
+#older{position:absolute;top:0;left:0;clip-path:inset(0 calc(100% - var(--left,50%)) 0 0)}
+#seam{position:absolute;inset:0 auto 0 var(--left,50%);background:var(--teal);width:2px}
+#seam:after{content:"↔";position:absolute;top:16%;left:1px;transform:translateX(-50%);border:2px solid white;background:var(--teal);border-radius:50%;color:white;font:24px/40px system-ui;text-align:center;width:40px}
+#slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.overlay:has(:focus-visible){outline:3px solid var(--teal)}
+#frames iframe{display:block;border:none;transform-origin:0 0}
+#livebar{padding:12px 0;font-size:15px;color:#515c5c}
+.download{font-size:15px}
+.download span{font:13px monospace;color:#515c5c}
+body.phone :is(#gallery,.download){max-width:806px;margin-inline:auto}
+body.split :is(#gallery,.download){max-width:1200px;margin-inline:auto}
+body.split.phone :is(#gallery,.download){max-width:392px}
+article{border-top:1px solid var(--hair);padding:27px 0 54px;margin-top:35px}
+article>div{max-width:63ch}
+h2{font-size:29px;letter-spacing:-.025em}
+ol{padding-left:1.4em}li{padding:0 0 10px 4px}li::marker{color:var(--red)}
+@media(max-width:760px){
+ body{font-size:16px}header{height:56px}header a{font-size:19px}.title{margin-top:23px}button,select{font-size:15px;padding:5px 10px}
+ .settings{gap:8px}.labels a{font-size:20px}#intro{margin-bottom:12px}
+ #pair,#frames,article{grid-template-columns:1fr}
+ #pair a:before,#frames>div:before{display:block;background:var(--red);color:white;content:"Sol 6.2";padding:6px 10px}
+ #pair a+a:before,#frames>div+div:before{background:var(--teal);content:"Astra 6.3"}
+ #pair a{text-decoration:none}.download{font-size:14px}.download span{display:none}
+}
