@@ -37,3 +37,25 @@ export async function checkFit(page) {
   assert.ok(Math.min(...edges.margins)>4,'all four sides must clear the panel '+JSON.stringify(edges));
   return edges;
 }
+
+// The heart and strip must stay together even when the viewport crosses the
+// old sticky threshold. Measure visible elements, not their CSS declarations.
+export async function checkScrollAlignment(page) {
+  const rows = await page.evaluate(async () => {
+    const top = selector => document.querySelector(selector).getBoundingClientRect().top;
+    const values = [];
+    const initial = window.scrollY;
+    for (const y of [0, 220, 380, 0]) {
+      window.scrollTo(0, y);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      values.push({scroll: window.scrollY, heart: top('#model-canvas canvas'), strip: top('#single-chart')});
+    }
+    window.scrollTo(0,initial);
+    return values;
+  });
+  assert.ok(rows[1].scroll>150, 'page must scroll past the header');
+  for (const {scroll, heart, strip} of rows) {
+    assert.ok(Math.abs(heart + scroll - rows[0].heart)<1, 'heart moved relative to the page');
+    assert.ok(Math.abs(heart - strip - (rows[0].heart - rows[0].strip))<1, 'heart drifted from strip');
+  }
+}

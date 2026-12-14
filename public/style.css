@@ -424,7 +424,7 @@ button:disabled{opacity:.7}button:focus-visible{z-index:4}
 .paper-meta{padding:0;min-height:38px;border-top:0;color:var(--muted);font-size:12px}
 .paper-meta #wave-guides{min-height:32px;background:none;border:none;text-decoration:underline;text-underline-offset:4px;color:var(--teal);order:3;margin-left:auto}
 #measurement-status:not(:empty){width:100%;padding:6px 0}
-.model-panel{align-self:start;padding-left:clamp(14px,2vw,35px);border-left:1px solid var(--line);position:sticky;top:10px}
+.model-panel{align-self:start;padding-left:clamp(14px,2vw,35px);border-left:1px solid var(--line)}
 .model-panel .panel-head{border:none;padding:0 0 10px;gap:8px}
 .model-panel .panel-head h2{font-size:24px}
 .model-stage{height:clamp(430px,38vw,640px);background:transparent}
@@ -570,7 +570,7 @@ p.case-calibration,.secondary .section-note{font-size:15px;line-height:1.5}
 }
 @media(max-width:970px){
 #simulator{grid-template-areas:"title" "paper" "heart" "phases" "read" "jump";grid-template-columns:minmax(0,1fr);gap:0}
-#simulator .hero{display:flex}.model-panel{position:relative;top:auto;border-left:0;border-top:1px solid #bbbeb1;margin-top:12px;padding:12px 0 0}
+#simulator .hero{display:flex}.model-panel{border-left:0;border-top:1px solid #bbbeb1;margin-top:12px;padding:12px 0 0}
 .model-stage{height:clamp(315px,60vw,450px)}
 .model-stage:before{max-width:430px}.model-stage:after{max-width:385px}
 .model-panel .panel-head h2{font-size:24px}
@@ -661,7 +661,6 @@ p.case-calibration,.secondary .section-note{font-size:15px;line-height:1.5}
 #library .side-title h2{font-size:23px}
 }
 body.focused #simulator{padding-top:14px}
-body.focused .model-panel{position:static}
 
 
 #kaynaklar .hero{grid-area:1/1/2/-1}
