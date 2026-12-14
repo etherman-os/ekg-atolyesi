@@ -52,3 +52,7 @@ ol{padding-left:1.4em}li{padding:0 0 10px 4px}li::marker{color:var(--red)}
  #pair a+a:before,#frames>div+div:before{background:var(--teal);content:"Astra 6.3"}
  #pair a{text-decoration:none}.download{font-size:14px}.download span{display:none}
 }
+
+.bundle{text-align:center;margin:1rem auto;font-size:16px}
+.overlay{display:grid;align-items:start}
+.overlay img,#older{position:static;grid-area:1/1}
