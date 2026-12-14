@@ -135,7 +135,15 @@ function updateAddress() {
     link.href = destination;
   }
 }
+const menu=$('#menu');
+function closeMenu(){menu.setAttribute('aria-expanded','false')}
+menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
+$('.topnav').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}
+});
 function updateView() {
+  closeMenu();
   const hash = location.hash.slice(1);
   view = viewNames.includes(hash) ? hash : 'simulator';
   $$('.view').forEach(panel => { panel.hidden = panel.id !== view; });
@@ -146,7 +154,8 @@ function updateView() {
   });
   if (view === 'derivasyonlar') updateAtlas();
   const current=$('.topnav [aria-current]');
-  if(current) $('.topnav').scrollLeft=Math.max(0,current.offsetLeft-80);
+  if(current) document.title=current.textContent+' · '+$('.wordmark').textContent.trim();
+  if(current&&innerWidth>760) $('.topnav').scrollLeft=Math.max(0,current.offsetLeft-80);
   if (view === 'pratik' && !quizReady) updateQuiz();
   if (view !== 'simulator') { toggleFocus(false); leaveTour(); setPlaying(false); }
   else { loadModel(); redraw(); }

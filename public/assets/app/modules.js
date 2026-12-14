@@ -1,3 +1,4 @@
+import {plate} from './plates.js';
 import {phrase, paperLesson} from './reading.js';
 import { translate } from './i18n.js';
 import { Chart } from './chart.js';
@@ -11,16 +12,16 @@ const text = (tr,en) => translate(lang,tr,en);
 const $ = (selector,root=document) => root.querySelector(selector);
 const $$ = (selector,root=document) => [...root.querySelectorAll(selector)];
 const electrodes = [
-  ['RA',71,120,'RA','Sağ kol','Right arm','Frontal düzlem için sağ kol elektrodu.','Right arm electrode for the frontal plane.'],
-  ['LA',251,120,'LA','Sol kol','Left arm','Frontal düzlem için sol kol elektrodu.','Left arm electrode for the frontal plane.'],
-  ['RL',118,316,'RL','Sağ bacak','Right leg','Referans / ortak-mod gürültü kontrolü. Bu elektrot ayrı bir EKG derivasyonu oluşturmaz.','Reference / common-mode noise control. This electrode does not produce a separate ECG lead.'],
-  ['LL',206,316,'LL','Sol bacak','Left leg','İnferior derivasyonlar için sol bacak elektrodu.','Left leg electrode for the inferior leads.'],
-  ['V1',152,129,'V1','Sternumun sağı','Right sternal border'],
-  ['V2',173,129,'V2','Sternumun solu','Left sternal border'],
-  ['V3',186,145,'V3','V2 ve V4 arası','Between V2 and V4'],
-  ['V4',201,163,'V4','Sol midklaviküler','Left midclavicular'],
-  ['V5',222,163,'V5','Sol anterior aksiller','Left anterior axillary'],
-  ['V6',242,163,'V6','Sol midaksiller','Left midaxillary'],
+  ['RA','Sağ kol','Right arm','Frontal düzlem için sağ kol elektrodu.','Right arm electrode for the frontal plane.'],
+  ['LA','Sol kol','Left arm','Frontal düzlem için sol kol elektrodu.','Left arm electrode for the frontal plane.'],
+  ['RL','Sağ bacak','Right leg','Referans / ortak-mod gürültü kontrolü. Bu elektrot ayrı bir EKG derivasyonu oluşturmaz.','Reference / common-mode noise control. This electrode does not produce a separate ECG lead.'],
+  ['LL','Sol bacak','Left leg','İnferior derivasyonlar için sol bacak elektrodu.','Left leg electrode for the inferior leads.'],
+  ['V1','Sternumun sağı','Right sternal border'],
+  ['V2','Sternumun solu','Left sternal border'],
+  ['V3','V2 ve V4 arası','Between V2 and V4'],
+  ['V4','Sol midklaviküler','Left midclavicular'],
+  ['V5','Sol anterior aksiller','Left anterior axillary'],
+  ['V6','Sol midaksiller','Left midaxillary'],
 ];
 const rateLimits = {
   sinus:[60,100], brady:[38,59], tachy:[101,155], af:[58,160], flutter:[135,165],
@@ -37,19 +38,15 @@ function installBasics(api) {
     text('Elektrokardiyogram kalbin elektriksel aktivitesini vücut yüzeyinden kaydeder. Elektrotları yerleştirerek hangi derivasyonun hangi yönden baktığını keşfet.','An electrocardiogram records the heart’s electrical activity at the body surface. Place electrodes to discover the viewing direction of each lead.')) + `
    <div class="placement-grid">
     <article class="panel"><div class="panel-head"><h2>${text('Elektrot yerleşimi','Electrode placement')}</h2><span class="mono" id="placement-count">0 / 10</span></div>
-     <div class="torso" aria-label="${text('Önden gövde ve ekstremite şeması','Front-facing torso and limb diagram')}">
-      <svg viewBox="0 0 320 350" role="img" aria-label="${text('Hastanın sağı ekranın solundadır','Patient’s right is on the left of the screen')}">
-       <defs><pattern id="placement-grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#ece4e1" stroke-width="1"/></pattern></defs>
-       <path fill="url(#placement-grid)" d="M0 0h320v350H0z"/>
-       <path d="M139 36C136 53 116 55 99 60 75 66 66 86 64 106l-12 84 13 5 21-74 9-15 2 89-4 42 5 83h35l26-96 29 96h36l5-81-7-44V104l11 18 22 73 13-5-11-86c-3-22-12-37-29-43-21-7-40-5-47-25" fill="#f4e8e4" stroke="#b99f9c" stroke-width="1.4"/>
-       <path d="M142 35q18 13 37 0M98 72q28-8 63 9 35-17 64-8M161 82v108m-57-17q57 18 114 0M103 201q60 13 116 0" fill="none" stroke="#aa8585" stroke-width="1.4"/>
-       <path d="M107 98Q134 89 157 106m-52 5q29-7 52 7m-55 7q32-8 55 6m-57 7q30-5 57 6m-54 8q30-4 54 6m54-60q-24-8-46 8m59 5q-33-7-59 7m65 7q-36-8-65 6m69 7q-40-6-69 6m70 8q-41-4-70 6" fill="none" stroke="#d0b5b0"/>
-       <path d="M201 77v109m21-91v94m20-82v82M149 129h30m12 34h61" fill="none" stroke="#a97677" stroke-width=".8" stroke-dasharray="4 5"/>
-       <path d="M15 24h21m-21 0 6-5m-6 5 6 5m263-5h21m0 0-6-5m6 5-6 5" fill="none" stroke="#916468"/>
-      </svg>
-      <div class="torso-direction mono"><span>${text('Hastanın sağı','Patient right')}</span><span>${text('Hastanın solu','Patient left')}</span></div>
-      ${electrodes.map(([id,x,y])=>`<button class="electrode-dot" type="button" data-electrode="${id}" style="--x:${x/320*100}%;--y:${y/350*100}%" aria-pressed="false" aria-label="${id}">${id}</button>`).join('')}
+     <div class="segment views">
+      <button data-plate="chest" aria-pressed="true">${phrase('Göğüs','Chest','Tórax')}</button>
+      <button data-plate="limbs" aria-pressed="false">${phrase('Kollar ve bacaklar','Arms and legs','Brazos y piernas')}</button>
      </div>
+     ${['chest','limbs'].map((kind,i)=>`<div class="torso" data-diagram="${kind}" ${i?'hidden':''}>
+       <div class="torso-direction mono"><span>${text('Hastanın sağı','Patient right')}</span><span>${text('Hastanın solu','Patient left')}</span></div>
+       ${plate(!i,text('Hastanın sağı ekranın solundadır','Patient’s right is on the left of the screen'))}
+     </div>`).join('')}
+     <p class="section-note">${phrase('Önden şematik görünüm. V6 göğsün yan yüzünde, sol midaksiller hattadır.','Front schematic. V6 sits on the side of the chest on the left midaxillary line.','Vista frontal esquemática. V6 se sitúa en el costado, en la línea axilar media izquierda.')}</p>
     </article>
     <article class="panel placement-text">
      <div class="panel-head"><h2>${text('10 elektrot, 12 derivasyon','10 electrodes, 12 leads')}</h2><button type="button" class="square" id="electrode-reset" aria-label="${text('Elektrotları kaldır','Remove all electrodes')}">${icon('reset',16)}</button></div>
@@ -69,6 +66,11 @@ function installBasics(api) {
   paperLesson();
   let selected = null;
   const placed = new Set();
+  function switchPlate(name){
+    $('[data-diagram]').forEach(el=>el.hidden=el.dataset.diagram!==name);
+    $('[data-plate]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.plate===name)));
+  }
+  $('[data-plate]').forEach(el=>el.onclick=()=>switchPlate(el.dataset.plate));
   function show() {
     $('#placement-count').textContent = placed.size + ' / 10';
     $$('[data-electrode]',target).forEach(b => {
@@ -83,13 +85,13 @@ function installBasics(api) {
       return;
     }
     const [id] = electrode;
-    const [trTitle,enTitle] = electrode.slice(4,6);
-    detail.innerHTML = `<strong>${id} · ${text(trTitle,enTitle)}</strong><p>${id.startsWith('V') ? leadInfo[id][2][lang] : text(electrode[6],electrode[7])}</p>`;
+    const [trTitle,enTitle] = electrode.slice(1,3);
+    detail.innerHTML = `<strong>${id} · ${text(trTitle,enTitle)}</strong><p>${id.startsWith('V') ? leadInfo[id][2][lang] : text(electrode[3],electrode[4])}</p>`;
   }
   $$('[data-electrode]',target).forEach(b=>b.addEventListener('click',()=>{
-    selected=b.dataset.electrode; placed.add(selected); show();
+    selected=b.dataset.electrode; placed.add(selected); switchPlate(selected.startsWith('V')?'chest':'limbs');show();
   }));
-  $('#electrode-reset').addEventListener('click',()=>{ placed.clear(); selected=null; show(); });
+  $('#electrode-reset').addEventListener('click',()=>{ placed.clear(); selected=null;switchPlate('chest');show(); });
   $('#electrode-link').addEventListener('click',e=>{
     e.preventDefault();
     if (selected) api.showLead(selected.startsWith('V') ? selected : selected==='LA' ? 'I' : 'II');

@@ -663,3 +663,50 @@ p.case-calibration,.secondary .section-note{font-size:15px;line-height:1.5}
 body.focused #simulator{padding-top:14px}
 body.focused .model-panel{position:static}
 
+
+#kaynaklar .hero{grid-area:1/1/2/-1}
+#menu{display:none}
+.torso{max-width:404px}
+.views{margin:0 0 10px;justify-content:center}
+.electrode-dot{height:clamp(24px,7.2vw,30px);width:clamp(24px,7.2vw,30px);min-height:0;min-width:0;font:11px var(--mono);padding:0;place-content:center}
+.torso-direction{inset-inline:0}
+.atlas-switch label,.atlas-switch select,.atlas-detail-body>div,.atlas-layout>*,.atlas-switch>*{min-width:0;max-width:100%}
+.secondary select{min-width:0;max-width:100%}
+#model-foot label{min-width:0;max-width:100%}
+#structure-select{max-width:100%}
+#atlas-rhythm{max-width:100%;min-width:0;flex:1;width:20em}
+.atlas-detail-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+#simulator .hero>div:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #menu{display:flex;order:2;gap:6px;margin-left:14px;padding:5px 0 5px 7px;border:0;background:none;color:var(--teal)}
+ .header-grid{padding-block:8px;gap:0}
+ .header-tools{order:1}
+ #menu[aria-expanded=false]+.topnav{display:none}
+ .topnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px;white-space:normal;padding:12px 0}
+ .topnav a{min-height:43px;justify-content:start;line-height:1.25;border-bottom:1px solid var(--line)}
+ .topnav a[aria-current]{border-color:var(--accent)}
+ .wordmark{font-size:20px;gap:4px}
+ .language-links{gap:7px}.language-links a{font-size:12px}
+ .secondary .panel-head{height:auto}.secondary .panel-head h2{min-width:0}
+ .atlas-switch label{width:100%;flex-wrap:nowrap}
+ .atlas-switch{gap:8px}.atlas-switch select{width:100%}
+ .atlas-detail-body dd{overflow-wrap:anywhere}
+ .atlas-detail-body .outline{max-width:100%}
+ .placement-buttons button{min-width:0}
+ #simulator .paper-meta #wave-guides{margin-left:0;font-size:12px}
+ .paper-meta{justify-content:space-between}
+}
+@media(max-width:410px){
+ .wordmark{font-size:18px}.brandmark svg{width:25px}
+ .language-links a{font-size:11px}#menu{font-size:13px;gap:4px;margin-left:7px}
+ #level{min-width:0}
+ .electrode-dot{width:24px;height:24px;font-size:10px}
+}
+@media(max-width:350px){
+ .wordmark{font-size:17px}.brandmark svg{width:20px}
+ .language-links{gap:6px}#menu{margin-left:3px}
+ #menu svg{display:none}.frame{width:calc(100% - 20px)}
+ .electrode-dot{width:23px;height:23px}
+ .case-results li{grid-template-columns:46px 1fr 1.2fr}
+ .secondary .atlas-switch label{display:block}
+}

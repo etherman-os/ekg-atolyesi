@@ -15,16 +15,16 @@
 <a href="#workspace" class="skip">Skip to content</a>
 <header class="masthead"><div class="frame header-grid">
   <a class="wordmark" href="#simulator"><span class="brandmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56" fill="none" aria-hidden="true"><g stroke="#992f22" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="M9 20 7 10l6-1 1 8M17 15C16 4 36 4 36 16m-14 0c1-5 6-4 8 0M19 9l-2-4m8 2V2m6 6 2-4"/><path d="M22 23c5-9 15-10 21-7l-1 5c-7-2-13 0-15 5m-14 3C1 38 2 18 14 16c3 0 6 2 8 7"/><path d="M9 31C8 46 32 54 37 51c5-5 7-28-5-28-5 0-10 1-18 5" fill="#992f22"/><path d="M12 36c5-6 13-6 17-11-2 8 6 13 6 23m-7-18-5 8-7 1m8-2-1 5m8-8 5-4m-3 11-4 3" stroke="#fffaf0" stroke-width="1.5"/></g></svg></span><span>ECG Studio</span></a>
-  <nav class="topnav" aria-label="Main navigation">
+  <button type="button" id="menu" aria-controls="sections" aria-expanded="false"><svg width="17" height="15" viewBox="0 0 17 15" aria-hidden="true" stroke="currentColor" stroke-width="1.6"><path d="M0 3H17M0 8H17M0 13H12"/></svg>Menu</button><nav id="sections" class="topnav" aria-label="Main navigation">
     <a data-view="simulator" href="#simulator" aria-current="page">Rhythms</a><a data-view="ogren" href="#ogren" >ECG basics</a><a data-view="derivasyonlar" href="#derivasyonlar" >Lead atlas</a><a data-view="pratik" href="#pratik" >Practice</a><a data-view="vakalar" href="#vakalar" >ED cases</a>
   <a data-view="editor" href="#editor">Case editor</a><a data-view="kaynaklar" href="#kaynaklar">Sources</a></nav>
   <div class="header-tools">
     <nav class="language-links mono" aria-label="Language"><a data-language="tr" href="/?lang=tr" hreflang="tr" lang="tr" aria-label="Türkçe" >TR</a><a data-language="en" href="/en/?lang=en" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a><a data-language="es" href="/es/?lang=es" hreflang="es" lang="es" aria-label="Español" >ES</a></nav>
-    
+
   </div>
 </div></header>
 <div class="frame body-grid">
- 
+
 
  <main id="workspace">
   <section id="simulator" class="view">
@@ -51,7 +51,7 @@
     <div id="paper" class="paper"><div id="primary-caption" class="strip-caption" hidden><span>Rhythm on the 3D heart</span><strong id="primary-name"></strong></div><div id="single-chart" class="chart" tabindex="0" role="region" aria-label="ECG strip"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div><div id="comparison" hidden>
       <label class="strip-caption" for="reference-select"><span>Comparison rhythm</span><select id="reference-select" class="select-plain"><option value="sinus">Normal sinus rhythm</option><option value="brady">Sinus bradycardia</option><option value="tachy">Sinus tachycardia</option><option value="af">Atrial fibrillation</option><option value="flutter">Atrial flutter (2:1)</option><option value="pvc">Premature ventricular complex</option><option value="mobitz">Mobitz I (Wenckebach)</option><option value="vt">Monomorphic ventricular tachycardia</option></select></label>
       <div id="reference-chart" class="chart" tabindex="0" role="region" aria-label="Comparison strip"><canvas aria-hidden="true"></canvas><div class="chart-cursor" aria-hidden="true"><i></i></div><div class="chart-caliper" aria-hidden="true"></div><span class="chart-lead mono">II</span></div></div><div id="multi-chart" class="multi-chart" hidden></div></div>
-    
+
     <div id="tour" hidden>
      <p id="tour-text" aria-live="polite"></p>
      <div class="tour-controls"><span id="tour-index" class="mono"></span><button id="tour-prev">Back</button><button id="tour-next" class="solid"></button><button id="tour-close">Close</button></div>
@@ -106,7 +106,7 @@
 
   <section class="sidebar" aria-label="Rhythm library" id="library">
   <div class="side-title"><span class="side-rule"></span><h2>Rhythm library</h2></div>
-  
+
   <div class="rhythm-group"><h3>Sinus rhythms</h3><div>
     <button class="rhythm-link" data-rhythm="sinus" aria-pressed="true"><span>Normal sinus rhythm</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="brady" aria-pressed="false"><span>Sinus bradycardia</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="rhythm-link" data-rhythm="tachy" aria-pressed="false"><span>Sinus tachycardia</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   </div></div><div class="rhythm-group"><h3>Atrial rhythms</h3><div>
@@ -144,6 +144,7 @@
   <section id="kaynaklar" class="view secondary" hidden>
    <div class="hero"><div><h1>Sources & methods</h1><p>The references below informed rhythm descriptions and lead placement. Traces are synthetic, and anatomical motion and conduction pathways are schematic.</p></div></div>
    <div class="source-list panel">
+    <a href="https://www.bmj.com/sites/default/files/response_attachments/2016/09/CAC_SCST_Recording_a_12-lead_ECG_final_version_2014_CS2v2.0.pdf#page=12" target="_blank" rel="noopener"><span><strong>SCST · Recording a 12-lead ECG</strong><small>Chest and limb electrodes · 2014, pp. 12–13</small></span><span aria-hidden="true">↗</span></a>
     <a href="https://github.com/etherman-os/ekg-atolyesi" target="_blank" rel="noopener"><span><strong>Source code · GitHub</strong><small>MIT license · report issues and contribute</small></span><span aria-hidden="true">↗</span></a>
     <a href="https://litfl.com/ecg-rhythm-evaluation/" target="_blank" rel="noopener"><span><strong>LITFL · ECG Rhythm Evaluation</strong><small>A systematic approach to rhythm interpretation and example traces</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <a href="https://litfl.com/ecg-lead-positioning/" target="_blank" rel="noopener"><span><strong>LITFL · ECG Lead Positioning</strong><small>Limb and precordial electrode positions</small></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
