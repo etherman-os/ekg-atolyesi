@@ -6,16 +6,16 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 // Regional shortening and conduction are schematic educational motion.
 const v=(...p)=>new T.Vector3(...p);
 const ink={
- 'ventricular-wall':0xa73336,'left-atrium':0xa94a43,'right-atrium':0x85364b,
+ 'ventricular-wall':0xba5149,'left-atrium':0xc96956,'right-atrium':0xb86061,
  'left-ventricle':0xd4785a,'right-ventricle':0x845570,
  'ascending-aorta':0xce5044,'aortic-arch':0xce5044,
- 'pulmonary-trunk':0x505e92,'superior-vena-cava':0x3c5989,
+ 'pulmonary-trunk':0x637ca5,'superior-vena-cava':0x50709b,
  'left-coronary':0xf6ab68,'right-coronary':0xf2a668,
- 'caval-return':0x455c8d,'pulmonary-return':0xbf5754,'venous-network':0x597ca0
+ 'caval-return':0x5d79a4,'pulmonary-return':0xbf5754,'venous-network':0x597ca0
 };
 const inside=id=>id?.endsWith('-ventricle');
 const targets={anterior:v(.43,-.61,1.1),inferior:v(.2,-1.24,.59),lateral:v(.98,-.66,.35)};
-const SA=[-.774,.614,.291],AV=[-.24,.061,.372],H=[-.135,-.157,.536];
+const SA=[-.796,.64,.219],AV=[-.24,.061,.372],H=[-.135,-.157,.536];
 const paths=[
  ['a',0,1,SA,[-.62,.42,.63],[-.42,.24,.57],AV],
  ['a',.14,1,SA,[-.18,.52,.23],[.16,.33,-.06],[.37,.04,-.24]],
@@ -31,6 +31,8 @@ const paths=[
 const vertex = `
 uniform float beat;
 uniform float atria;
+uniform float leftAtrial;
+uniform float leftSide;
 uniform float extra;
 uniform float tissue;
 uniform float afNoise;
@@ -39,15 +41,24 @@ varying vec3 atlasPoint;
 vec3 pulse(vec3 p) {
  float base=smoothstep(-1.43,.27,p.y);
  float wall=1.-smoothstep(.02,.63,p.y);
- float a=atria*smoothstep(-1.,.17,p.y)*(1.-smoothstep(.52,.85,p.y));
  if(tissue<.5) return p;
  if(tissue<1.5){
-   vec3 centre=vec3(sign(p.x)*.47,.07,.13);
+   // Use a chamber-specific centre, including where the left atrium crosses
+   // the midline. Keep the caval and pulmonary attachments nearly stationary.
+   vec3 centre=mix(vec3(-.58,.085,-.075),vec3(.145,.18,-.365),leftSide);
+   vec3 delta=p-centre;
+   float freeWall=smoothstep(-.34,.18,p.y)*(1.-smoothstep(.48,.79,p.y));
+   float tip=smoothstep(.16,.55,p.z);
+   float contraction=mix(atria,leftAtrial,leftSide)*freeWall;
    float localWave=sin(dot(p,vec3(11.,21.,12.))+clockSeconds*38.33)
                  +.64*sin(dot(p,vec3(-19.,9.,18.))-clockSeconds*52.15);
-   p+=(.011*afNoise*localWave)*(p-centre);
-   p-=a*(p-centre)*vec3(.108,.082,.102);
-   p.y-=beat*.056*(1.-smoothstep(.1,.7,p.y));
+   p+=.006*afNoise*localWave*freeWall*delta;
+   p-=contraction*delta*vec3(.122,.145,.103);
+   p.y-=contraction*tip*.019;
+   // Move the atrioventricular junction with the ventricular base.
+   float ring=1.-smoothstep(-.06,.56,p.y);
+   p.y-=beat*.087*ring;
+   p.xz+=beat*delta.xz*(.032*freeWall-.052*ring);
    return p;
  }
  if(tissue>2.5) {
@@ -88,9 +99,9 @@ float noise3(vec3 p){
 `;
 function tissue(id,u){
  const muscle=id.endsWith('atrium')?1:inside(id)||id.includes('coronary')||id==='venous-network'||id.endsWith('wall')?2:3;
- const mat=new T.MeshStandardMaterial({vertexColors:true,color:ink[id]??0xb05149,roughness:id.includes('coronary')?.31:.424,side:T.DoubleSide});
+ const mat=new T.MeshStandardMaterial({vertexColors:true,color:ink[id]??0xb05149,roughness:id.includes('coronary')?.36:.49,side:T.DoubleSide});
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{tissue:{value:muscle},
+  Object.assign(s.uniforms,u,{tissue:{value:muscle},leftSide:{value:Number(id==='left-atrium')},
     activeMuscle:{value:Number(id.endsWith('atrium')||id==='ventricular-wall')}});
   s.vertexShader=vertex+s.vertexShader
    .replace('#include <beginnormal_vertex>',`
@@ -106,20 +117,21 @@ function tissue(id,u){
    float wide=noise3(p*4.4);
    float helix=.3*p.x+.12*p.z+.09*p.x*p.y+.055*sin(6.*p.x+2.4*p.z);
    float fibre=noise3(vec3(p.x*17.,(p.y+helix+.062*wide)*132.,p.z*21.));
-   diffuseColor.rgb*=.50+.42*wide+.22*grain+.32*fibre;
+   diffuseColor.rgb*=.60+.34*wide+.18*grain+.26*fibre;
    if(activeMuscle>.5){
-     float fold=exp(-20.*length(vec2(p.x+.13,p.y-.15)));
+     float fold=exp(-15.*length(vec2(p.x+.13,p.y-.15)));
      float contact=1.-smoothstep(.16,.51,length(p-vec3(.24,.33,.46)));
-     diffuseColor.rgb*=1.-.3*fold-.4*contact;
+     diffuseColor.rgb*=1.-.18*fold-.25*contact;
      diffuseColor.rgb+=vec3(.06,.021,.012)*smoothstep(.54,.81,grain)*smoothstep(-.9,.6,p.y);
    }
    // A teaching cue on muscle, not a field solution or a map of voltage.
    if(guided>.5 && activeMuscle>.5){
      bool upper=tissue<1.5;
      float progress=upper?auricleFront:ventricularFront;
-     float arrival=upper ? distance(p,vec3(-.77,.61,.29))*.475 :
+     float arrival=upper ? distance(p,vec3(-.796,.64,.219))*.475 :
        mix(.22+.43*(p.y+1.45)+.16*abs(p.x-.3),distance(p,vec3(.83,-.98,.52))*.48,extra);
-     float band=progress<0.?0.:exp(-55.*pow(abs(progress-arrival),2.));
+     float feather=smoothstep(0.,.085,progress)*(1.-smoothstep(.84,1.,progress));
+     float band=feather*exp(-55.*pow(abs(progress-arrival),2.));
      if(upper&&afNoise>.5)band=.30*smoothstep(.55,.83,noise3(p*5.+clockSeconds*3.));
      vec3 highlight=upper?vec3(1.,.50,.04):vec3(.025,.78,.70);
      diffuseColor.rgb=mix(diffuseColor.rgb,highlight,.68*band);
@@ -156,7 +168,11 @@ function pathway([kind,start,end,...coordinates]){
   trail.forEach((m,i)=>{
     const x=(pos-start-i*.015)/(end-start);
     m.visible=x>=0&&x<=1;
-    if(m.visible)curve.getPointAt(x,m.position);
+    if(m.visible){
+      const decay=T.MathUtils.smoothstep(x,0,.10)*(1-T.MathUtils.smoothstep(x,.79,1));
+      m.material.opacity=(1-i*.084)*decay;
+      curve.getPointAt(x,m.position);
+    }
   });
  }
  return {group,update}
@@ -172,7 +188,7 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
  const orbit=new OrbitControls(camera,canvas);
  orbit.enablePan=false;orbit.enableDamping=true;orbit.dampingFactor=.17;
  orbit.enableZoom=false;orbit.rotateSpeed=.72;orbit.saveState();canvas.style.touchAction='pan-y';
- scene.add(new T.HemisphereLight(0xffeee1,0x78556a,1.51));
+ scene.add(new T.HemisphereLight(0xfff3e8,0xc59d9e,1.76));
  for(const [col,power,coords] of [[0xfff6ed,2.65,[-3,5,4]],[0xffdac1,2.1,[2,3,-3]],[0xc5deff,1.1,[4,-.9,3]]]){
   const key=new T.DirectionalLight(col,power);key.position.set(...coords);scene.add(key);
  }
@@ -186,7 +202,7 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
  axis.children.forEach(c=>{c.renderOrder=15;c.material.depthTest=false;c.material.transparent=true});
  const region=marker(.085,0xffed99);region.visible=false;axis.visible=false;
  scene.add(electric,axis,region);
- const u={auricleFront:{value:-1},ventricularFront:{value:-1},guided:{value:0},clockSeconds:{value:0},afNoise:{value:0},beat:{value:0},atria:{value:0},extra:{value:0}};
+ const u={auricleFront:{value:-1},ventricularFront:{value:-1},guided:{value:0},clockSeconds:{value:0},afNoise:{value:0},beat:{value:0},atria:{value:0},leftAtrial:{value:0},extra:{value:0}};
  let mode='electrical',chosen='',dirty=true,previousPhase,previous=NaN,w=0,h=0,back=false,down;
  const invalidate=()=>{dirty=true};
  const resize=()=>{
@@ -254,10 +270,10 @@ export function createHeart(dom,{annotate,select,ready,failed}) {
   draw(s,time){
     if(!w||!h||!tissueParts.length||canvas.hidden)return;
     orbit.update();
-    if(!dirty&&previous===time&&previousPhase===s.phase&&u.extra.value===Number(s.ectopic)&&u.afNoise.value===Number(s.fibrillation))return;
+    if(!dirty&&previous===time&&previousPhase===s.phase&&u.extra.value===Number(s.ectopic)&&u.afNoise.value===Number(s.fibrillation)&&u.leftAtrial.value===s.leftAtrial&&u.beat.value===s.ventricular)return;
     previous=time;previousPhase=s.phase;
     u.clockSeconds.value=time;u.afNoise.value=Number(s.fibrillation);
-    u.beat.value=s.ventricular;u.atria.value=s.atrial;u.extra.value=Number(s.ectopic);
+    u.beat.value=s.ventricular;u.atria.value=s.atrial;u.leftAtrial.value=s.leftAtrial;u.extra.value=Number(s.ectopic);
     u.guided.value=Number(electric.visible);
     u.auricleFront.value=s.flutter?-1:s.atrialPath;
     u.ventricularFront.value=s.ventricularPath;

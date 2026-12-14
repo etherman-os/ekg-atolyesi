@@ -32,6 +32,18 @@ if(server) await new Promise(r=>setTimeout(r,500));
   await page.goto(base,{waitUntil:'networkidle'});
   await page.waitForSelector('#model-canvas[data-ready=true]',{timeout:12000}).catch(error=>{throw Error(error.message+' '+errors.join(' \n'));});
   await page.waitForSelector('#model-status',{state:'hidden'});
+  assert.equal(await page.locator('.wordmark').innerText(),'EKG Atölyesi');
+  await page.locator('[data-model-mode=anatomy]').click();
+  const pose = async t=>{
+    await page.locator('#timeline').evaluate((e,t)=>{
+      e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));
+    },t);
+    return page.locator('#model-canvas canvas').screenshot();
+  };
+  const rest=await pose(.1),atrial=await pose(.36),ventricular=await pose(.56);
+  assert.ok(!rest.equals(atrial)&&!rest.equals(ventricular),'separate contraction frames');
+  assert.ok(rest.equals(await pose(.1)),'same position after rewind');
+  await page.locator('[data-model-mode=electrical]').click();
   await page.locator('#phase-buttons button[data-phase=r]').click();
   await checkFit(page);
   await page.screenshot({path:out+'/desktop.jpg',quality:83});

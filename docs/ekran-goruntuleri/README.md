@@ -1,4 +1,4 @@
-# EKG Stüdyosu · Ekran görüntüleri
+# EKG Atölyesi · Ekran görüntüleri
 
 13–14 Aralık 2026. Sol 6.2 ve Astra 6.3 bu projenin sürüm etiketleridir. Her iki kayıt da normal sinüs ritminde, DII derivasyonunda ve 72 atım/dk hızında ilk R tepesinde (0,41 sn) durduruldu. Tarayıcı pencereleri 1440 × 960 ve 390 × 844 piksel. Görüntüler tam sayfadır.
 

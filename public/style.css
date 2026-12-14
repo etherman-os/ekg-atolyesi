@@ -369,7 +369,7 @@ body.focused .model-stage{height:clamp(390px,62vh,690px)}
  .model-panel .panel-head{align-items:flex-start}
  .model-panel .segment{flex-basis:100%}.model-panel .segment button{flex:1}
 }
-/* EKG Studio. Warm paper, a typographic masthead and a single continuous work surface. */
+/* EKG Atölyesi. Warm paper, a typographic masthead and a single continuous work surface. */
 :root{--ink:#212823;--line:#d4d3c8;--soft:#efece2;--accent:#9a3424;--teal:#116359;--muted:#5d625c;--subtle:#414d48;background:#faf8f1}
 .frame{width:min(92%,1460px)}
 .body-grid{display:block}

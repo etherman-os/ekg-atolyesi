@@ -111,10 +111,31 @@ export function prepareSignal(rhythm, start, end) {
 }
 
 const mod = (n, divisor) => ((n % divisor) + divisor) % divisor;
-const activation = (elapsed, delay, duration) => {
-  const progress = (elapsed - delay) / duration;
-  return progress > 0 && progress < 1 ? Math.sin(Math.PI * progress) ** 1.35 : 0;
-};
+// Illustrative mechanical envelopes. The ECG, measurement cursor and audio
+// retain the original event times. Sample the previous event through its
+// release even when the next complex has already started electrically.
+function activation(age,delay,rise,fall){
+ const x=age-delay;
+ if(x<=0||x>=rise+fall)return 0;
+ const u=x<rise?x/rise:1-(x-rise)/fall;
+ return u*u*(3-2*u);
+}
+function mechanicalState(atria,ventricles,t,flutter,fibrillation){
+ let right=0,left=0,ventricle=0;
+ if(!fibrillation)for(const event of atria){
+   const age=t-event.t;
+   const duration=flutter?.069:.122;
+   const strength=flutter?.28:1;
+   right=Math.max(right,strength*activation(age,.016,flutter?.052:.083,duration));
+   left=Math.max(left,strength*activation(age,.038,flutter?.056:.089,duration));
+ }
+ for(const event of ventricles){
+   const wide=event.kind!=='narrow';
+   const value=activation(t-event.t,.027,wide?.106:.129,wide?.155:.197);
+   ventricle=Math.max(ventricle,value*(wide?.78:1));
+ }
+ return {atrial:right,leftAtrial:left,ventricular:ventricle};
+}
 
 export function heartState(rhythm, t) {
   const atria = repeatEvents(rhythm, 'atrial', t - .55, t + .05);
@@ -142,8 +163,7 @@ export function heartState(rhythm, t) {
   if (v && vt >= ventricularOnset && vt < (e ? .093 : .049)) phase = e ? 'e' : 'r';
   if (phase !== 'p' && phase !== 'r' && phase !== 'e' && phase !== 'b' && vt >= (rhythm.tDelay ?? .245) - .06 && vt < (rhythm.tDelay ?? .245) + .082) phase = 't';
   return {
-    phase, atrial: fibrillation ? .08 + .055 * Math.sin(t * 41) : activation(at, .025, flutter ? .115 : .157),
-    ventricular: activation(vt, .027, e ? .23 : .307) * (e ? .78 : 1),
+    phase, ...mechanicalState(atria,ventricles,t,flutter,fibrillation),
     ectopic: Boolean(v && e), atrialPath: at >= -.037 && at < .064 && !fibrillation ? (at + .037) / .101 : -1,
     av: phase === 'a' || phase === 'b', blocked, fibrillation, flutter,
     ventricularPath: v && vt >= ventricularOnset && vt < ventricularOnset + (e ? .174 : .105) ? (vt - ventricularOnset) / (e ? .174 : .105) : -1,

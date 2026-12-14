@@ -53,3 +53,39 @@ test('guided beats follow synthetic events in every language',()=>{
  assert.ok(held.blocked && held.ventricular===0 && held.ventricularPath===-1);
  assert.equal(heartState(m,stops[5].time).phase,'r');
 });
+
+test('atrial movement follows event time and relaxes smoothly in each rhythm',()=>{
+ const sinus=rhythms.sinus;
+ const early=heartState(sinus,.296),late=heartState(sinus,.405);
+ assert.ok(early.atrial>early.leftAtrial && late.atrial<late.leftAtrial);
+ const dropped=heartState(rhythms.mobitz,2.63);
+ assert.ok(dropped.atrial>.8 && dropped.leftAtrial>.8 && dropped.ventricular===0);
+ for(const [name,r] of Object.entries(rhythms)){
+  let previous=heartState(r,0);
+  for(let i=1;i<=6500;i++){
+   const next=heartState(r,i/1000);
+   for (const field of ['atrial','leftAtrial','ventricular']){
+    assert.ok(next[field]>=0 && next[field]<=1);
+    assert.ok(Math.abs(next[field]-previous[field])<.022,name+' '+field+' at '+i);
+   }
+   if(name==='af')assert.equal(next.atrial+next.leftAtrial,0);
+   previous=next;
+  }
+ }
+});
+test('each atrium and its appendage share one connected mesh',()=>{
+ let seen=0;
+ buildAtlas((id,g)=>{
+  if (!id.endsWith('atrium'))return;
+  seen++;
+  const n=g.attributes.position.count;
+  const roots=Int32Array.from({length:n},(_,i)=>i);
+  const root=i=>{while(i!==roots[i]){roots[i]=roots[roots[i]];i=roots[i]}return i};
+  const f=g.index.array;
+  for(let i=0;i<f.length;i+=3){
+   const r=root(f[i]);roots[root(f[i+1])]=r;roots[root(f[i+2])]=r;
+  }
+  assert.equal(new Set(roots.map(root)).size,1,id);
+ });
+ assert.equal(seen,2);
+});

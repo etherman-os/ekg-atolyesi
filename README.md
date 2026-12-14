@@ -1,6 +1,6 @@
 # EKG Atölyesi / ECG Workshop
 
-**Atlas önizlemesi** · Bu dalda kâğıt şerit, kalp animasyonu ve atlas arayüzü yeniden kuruldu. Aşağıdaki bağlantılar ana yayını açar.
+Kâğıt EKG ile üç boyutlu kalbi aynı zaman çizelgesinde izle. Bir ritmi durdur, evrelerini incele veya kendi kurgusal vakanı oluştur.
 
 [Ana yayın / Production](https://drberkay.com/) · [English](https://drberkay.com/en/) · [Español](https://drberkay.com/es/)
 

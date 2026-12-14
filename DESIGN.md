@@ -1,6 +1,6 @@
 # Open medical atlas
 
-The principal task is to follow the same beat on paper and in anatomy. At reading width place the trace, phase text and controls to the left of the heart. Keep the rhythm index in the margin. On narrow screens put the strip first, then the heart and commentary. Use a native rhythm selector there. Never require a spinning model to read a strip.
+The principal task is to follow the same beat on paper and in anatomy. At reading width place the trace, phase text and controls to the left of the heart. Keep the rhythm chooser in the heading and the waveform index below the lesson. On narrow screens put the strip first, then the heart and commentary. Use a native rhythm selector there. Never require a spinning model to read a strip.
 
 ## Visual hierarchy
 
@@ -20,7 +20,7 @@ Hide the future strip during a question. Let the learner predict and then reveal
 
 ## Release review
 
-Check the six sections in Turkish, English and Spanish at 320, 390, 768, 1024 and 1440 px. Exercise eight rhythms, twelve leads, calipers, audio, case editor, controls, language persistence and WebGL fallback. Preserve sources and limitations. Keep this design in preview until approved.
+Check the seven sections in Turkish, English and Spanish at 320, 390, 768, 1024 and 1440 px. Exercise eight rhythms, twelve leads, calipers, audio, case editor, controls, language persistence and WebGL fallback. Preserve sources and limitations. Validate the release on the separate preview before publishing.
 
 ## Astra 6.3 · 14 December 2026
 
